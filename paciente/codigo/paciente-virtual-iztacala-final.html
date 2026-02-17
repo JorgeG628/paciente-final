@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paciente Virtual — FES Iztacala UNAM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1a;--bg2:#0e1420;--sf:#131a2b;--sf2:#1a2236;--sf3:#1f2940;--bd:#2a3654;--bd2:#354264;--gold:#f0c674;--gold2:#d4a84b;--gg:rgba(240,198,116,0.12);--teal:#5de4c7;--teal2:#3cc5a8;--tg:rgba(93,228,199,0.12);--tx:#e8edf5;--tx2:#9babc2;--txm:#6b7d9a;--danger:#f87171;--warn:#fbbf24;--info:#60a5fa;--r:12px;--rl:20px;--rxl:28px;--sh:0 8px 32px rgba(0,0,0,0.4);--tr:0.25s cubic-bezier(0.4,0,0.2,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(240,198,116,0.04) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(93,228,199,0.03) 0%,transparent 60%);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:40px}
+.splash-badge{width:88px;height:88px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 0 60px rgba(240,198,116,0.25)}
+.splash-logo{display:flex;flex-direction:column;align-items:center;gap:16px}
+.splash-logo h1{font-family:'DM Serif Display',serif;font-size:2.8rem;font-weight:400;text-align:center}
+.splash-logo h1 em{color:var(--gold);font-style:italic}
+.splash-subtitle{font-size:0.82rem;color:var(--txm);letter-spacing:0.12em;text-transform:uppercase;font-weight:500}
+.splash-divider{width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.role-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.role-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:32px 44px;cursor:pointer;transition:all var(--tr);text-align:center;min-width:200px;position:relative;overflow:hidden}
+.role-card:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 12px 40px rgba(240,198,116,0.12)}
+.role-card .icon{font-size:2.8rem;margin-bottom:12px;display:block}
+.role-card h3{font-family:'DM Serif Display',serif;font-size:1.15rem;font-weight:400;margin-bottom:4px}
+.role-card p{font-size:0.8rem;color:var(--txm)}
+
+/* BUTTONS */
+.btn{padding:10px 22px;border:none;border-radius:10px;cursor:pointer;font-size:0.85rem;font-family:'DM Sans',sans-serif;font-weight:600;transition:all var(--tr);display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1a;box-shadow:0 2px 12px rgba(240,198,116,0.2)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(240,198,116,0.3)}
+.btn-teal{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#0a0f1a}
+.btn-outline{background:transparent;border:1px solid var(--bd);color:var(--tx2)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.btn-danger{background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.3)}
+.btn-sm{padding:7px 14px;font-size:0.78rem;border-radius:8px}
+.btn-xs{padding:5px 10px;font-size:0.72rem;border-radius:6px}
+.back-btn{display:flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--bd);color:var(--txm);padding:8px 16px;border-radius:10px;cursor:pointer;font-size:0.82rem;font-family:'DM Sans',sans-serif;transition:all var(--tr)}
+.back-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* PROFESSOR */
+#professor-panel{display:none;min-height:100vh;padding:28px;max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;padding-bottom:24px;border-bottom:1px solid var(--bd);flex-wrap:wrap;gap:16px}
+.panel-header h2{font-family:'DM Serif Display',serif;font-size:1.8rem;font-weight:400}
+.panel-header h2 em{color:var(--gold);font-style:italic}
+.cases-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:32px}
+.case-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:22px;cursor:pointer;transition:all var(--tr);position:relative}
+.case-card:hover{border-color:var(--gold);box-shadow:0 4px 20px var(--gg)}
+.case-card.active-case{border-color:var(--teal);background:var(--sf2)}
+.case-card h4{font-family:'DM Serif Display',serif;font-size:1.05rem;margin-bottom:6px;font-weight:400}
+.case-card p{font-size:0.8rem;color:var(--txm);line-height:1.5}
+.case-badge{position:absolute;top:14px;right:14px;font-size:0.68rem;font-weight:700;background:var(--tg);color:var(--teal);border:1px solid rgba(93,228,199,0.3);padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:0.05em}
+.case-actions{display:flex;gap:8px;margin-top:14px}
+
+/* EDITOR */
+#case-editor{display:none;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:32px;margin-bottom:32px;box-shadow:var(--sh)}
+.editor-tabs{display:flex;gap:2px;margin-bottom:28px;flex-wrap:wrap;background:var(--bg);border-radius:var(--r);padding:4px}
+.editor-tab{padding:9px 16px;background:transparent;border:none;border-radius:8px;color:var(--txm);cursor:pointer;font-size:0.8rem;font-family:'DM Sans',sans-serif;font-weight:500;transition:all var(--tr);white-space:nowrap}
+.editor-tab:hover{color:var(--tx);background:var(--sf2)}
+.editor-tab.active{color:var(--gold);background:var(--sf2);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.tab-content{display:none}.tab-content.active{display:block;animation:fadeTab 0.3s ease}
+@keyframes fadeTab{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:0.75rem;color:var(--txm);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px 16px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:0.88rem;transition:border-color var(--tr);resize:vertical}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gg)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--txm);opacity:0.6}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* STUDENT VIEW */
+#student-view{display:none;position:fixed;inset:0;grid-template-columns:340px 1fr;grid-template-rows:60px 1fr;overflow:hidden;z-index:1}
+.topbar{grid-column:1/-1;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 24px;gap:16px}
+.topbar-logo{font-family:'DM Serif Display',serif;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.topbar-logo .li{width:30px;height:30px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.topbar-logo span{color:var(--gold)}
+.topbar .case-name{font-size:0.82rem;color:var(--txm)}
+.topbar .spacer{flex:1}
+.progress-ring{display:flex;align-items:center;gap:10px;font-size:0.78rem;color:var(--txm)}
+.progress-bar-mini{width:120px;height:6px;background:var(--sf3);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--teal));border-radius:3px;transition:width 0.6s ease}
+
+/* AVATAR PANEL */
+.avatar-panel{background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding:20px 16px;gap:14px;overflow-y:auto;min-height:0}
+.avatar-container{width:180px;height:180px;position:relative;flex-shrink:0}
+.avatar-svg{width:100%;height:100%}
+.emotion-display{text-align:center}
+.emotion-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 18px;border-radius:24px;font-size:0.78rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;transition:all 0.4s ease;border:1.5px solid currentColor}
+.emotion-sublabel{font-size:0.68rem;color:var(--txm);margin-top:4px;display:block}
+.emo-neutral{color:#94a3b8;background:rgba(148,163,184,0.1)}.emo-joy{color:#fbbf24;background:rgba(251,191,36,0.12)}.emo-sadness{color:#60a5fa;background:rgba(96,165,250,0.12)}.emo-fear{color:#c084fc;background:rgba(192,132,252,0.12)}.emo-anger{color:#f87171;background:rgba(248,113,113,0.12)}.emo-disgust{color:#6ee7b7;background:rgba(110,231,183,0.12)}.emo-surprise{color:#fb923c;background:rgba(251,146,60,0.12)}.emo-anxiety{color:#c084fc;background:rgba(192,132,252,0.12)}.emo-pain{color:#fb7185;background:rgba(251,113,133,0.12)}.emo-shame{color:#f9a8d4;background:rgba(249,168,212,0.12)}
+.patient-info-mini{width:100%;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.patient-info-mini h4{font-family:'DM Serif Display',serif;font-size:1.05rem;margin-bottom:8px;font-weight:400}
+.info-row{display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:4px;padding:2px 0}
+.info-row span:first-child{color:var(--txm)}.info-row span:last-child{font-weight:500}
+.speech-bubble{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:16px;font-size:0.88rem;line-height:1.65;min-height:70px;position:relative;font-family:'DM Serif Display',serif;font-style:italic;color:var(--tx)}
+.speech-bubble::before{content:'💬';position:absolute;top:-10px;left:14px;font-size:0.9rem;font-style:normal}
+#speaking-indicator{display:none;align-items:center;gap:5px;font-size:0.72rem;color:var(--teal);padding:4px 12px;background:var(--tg);border-radius:16px}
+#speaking-indicator.active{display:inline-flex}
+.dot-bounce{width:5px;height:5px;background:var(--teal);border-radius:50%;animation:bounce 0.6s infinite alternate}
+.dot-bounce:nth-child(2){animation-delay:0.2s}.dot-bounce:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.checklist{width:100%}.checklist h5{font-size:0.7rem;color:var(--txm);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;font-weight:600}
+.check-item{display:flex;align-items:center;gap:8px;font-size:0.76rem;padding:5px 0;color:var(--txm);transition:color 0.3s}
+.check-item.done{color:var(--teal)}
+.check-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--bd);flex-shrink:0;transition:all 0.3s}
+.check-item.done .check-dot{background:var(--teal);border-color:var(--teal);box-shadow:0 0 8px rgba(93,228,199,0.4)}
+
+/* CHAT */
+.chat-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg)}
+.chat-messages{flex:1;min-height:0;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.message{max-width:72%;padding:14px 18px;border-radius:18px;font-size:0.88rem;line-height:1.65;animation:msgIn 0.35s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.message.student{align-self:flex-end;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1a;border-bottom-right-radius:4px;font-weight:500}
+.message.patient{align-self:flex-start;background:var(--sf2);border:1px solid var(--bd);border-bottom-left-radius:4px;font-family:'DM Serif Display',serif;font-size:0.95rem;color:var(--tx)}
+.message.patient .emo-tag{display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;font-family:'DM Sans',sans-serif;opacity:0.7;margin-bottom:4px;font-weight:600;font-style:normal}
+.message.system{align-self:center;background:transparent;border:1px dashed var(--bd);color:var(--txm);font-size:0.78rem;max-width:88%;text-align:center;border-radius:10px;padding:10px 16px}
+.message-time{font-size:0.66rem;color:var(--txm);margin-top:5px;display:block;font-family:'DM Sans',sans-serif;font-style:normal}
+.message.student .message-time{color:rgba(10,15,26,0.5)}
+.typing-indicator{align-self:flex-start;background:var(--sf2);border:1px solid var(--bd);border-radius:18px;border-bottom-left-radius:4px;padding:14px 18px;display:none;gap:5px;align-items:center}
+.typing-indicator.visible{display:flex}
+.typing-dot{width:7px;height:7px;background:var(--txm);border-radius:50%;animation:typingBounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:0.2s}.typing-dot:nth-child(3){animation-delay:0.4s}
+@keyframes typingBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* INPUT */
+.chat-input-area{padding:16px 24px;background:var(--sf);border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:10px}
+.input-row{display:flex;gap:10px;align-items:flex-end}
+#message-input{flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px 18px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:0.9rem;resize:none;min-height:46px;max-height:120px;transition:border-color var(--tr);line-height:1.5}
+#message-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gg)}
+#message-input::placeholder{color:var(--txm);opacity:0.7}
+.mic-btn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--bd);background:var(--sf2);color:var(--tx2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.15rem;transition:all var(--tr);flex-shrink:0}
+.mic-btn:hover{border-color:var(--teal);color:var(--teal)}
+.mic-btn.recording{background:rgba(248,113,113,0.15);border-color:var(--danger);color:var(--danger);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0.4)}50%{box-shadow:0 0 0 10px rgba(248,113,113,0)}}
+.send-btn{width:46px;height:46px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1a;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.05rem;transition:all var(--tr);flex-shrink:0}
+.send-btn:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(240,198,116,0.3)}
+#finish-btn{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#0a0f1a;font-weight:700;padding:10px 20px;border:none;border-radius:24px;cursor:pointer;font-size:0.8rem;font-family:'DM Sans',sans-serif;transition:all var(--tr);white-space:nowrap}
+#finish-btn:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* MODALS */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal-box{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:32px;max-width:700px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,0.5);animation:modalIn 0.3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+.modal-box-sm{max-width:420px}
+.feedback-box h2{font-family:'DM Serif Display',serif;font-size:1.7rem;font-weight:400;margin-bottom:24px}
+.feedback-section{margin-bottom:24px}.feedback-section h3{font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
+.feedback-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;font-size:0.86rem;line-height:1.55}
+.f-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.score-bar{height:10px;background:var(--sf3);border-radius:5px;margin-top:10px;margin-bottom:16px;overflow:hidden}
+.score-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width 1.2s cubic-bezier(0.25,0.46,0.45,0.94)}
+.section-scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.section-score-item{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:0.78rem}
+.section-score-item .sec-name{color:var(--txm);margin-bottom:6px}.section-score-item .sec-pct{font-size:1.2rem;font-weight:700}
+.audio-toggle{display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--txm);cursor:pointer;padding:4px 10px;border-radius:16px;background:var(--sf2);border:1px solid var(--bd);transition:all var(--tr);white-space:nowrap}
+.audio-toggle:hover{border-color:var(--gold);color:var(--gold)}
+.audio-toggle.active{border-color:var(--teal);color:var(--teal)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:14px 20px;font-size:0.85rem;color:var(--tx);box-shadow:var(--sh);z-index:200;animation:toastIn 0.4s ease,toastOut 0.4s ease 2.6s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateY(20px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}10%,50%,90%{transform:translateX(-6px)}30%,70%{transform:translateX(6px)}}
+@media(max-width:768px){
+  #student-view{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}
+  .avatar-panel{flex-direction:row;flex-wrap:wrap;padding:12px;border-right:none;border-bottom:1px solid var(--bd);max-height:200px;overflow-y:auto;justify-content:center}
+  .avatar-container{width:100px;height:100px}.speech-bubble,.checklist{display:none}.message{max-width:88%}.form-row,.form-row-3{grid-template-columns:1fr}.cases-grid{grid-template-columns:1fr}
+  .role-card{min-width:160px;padding:24px 28px}.splash-logo h1{font-size:2rem}
+}
+</style>
+
+</head>
+<body>
+<div id="splash">
+  <div class="splash-logo">
+    <div class="splash-badge">🩺</div>
+    <h1>Paciente <em>Virtual</em></h1>
+    <div class="splash-divider"></div>
+    <p class="splash-subtitle">FES Iztacala · UNAM · Medicina</p>
+  </div>
+  <div class="role-cards">
+    <div class="role-card" onclick="enterAs('professor')"><span class="icon">👨‍🏫</span><h3>Profesor</h3><p>Crear y gestionar casos clínicos</p></div>
+    <div class="role-card" onclick="enterAs('student')"><span class="icon">🎓</span><h3>Estudiante</h3><p>Practicar entrevista clínica</p></div>
+  </div>
+</div>
+
+<div id="professor-panel">
+  <div class="panel-header">
+    <div><h2>Panel <em>Docente</em></h2><p style="font-size:0.8rem;color:var(--txm);margin-top:4px">Gestión de casos clínicos · Integración sociopsicobiológica</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" onclick="openCaseEditor(null)">＋ Nuevo caso</button><button class="back-btn" onclick="backToSplash()">← Salir</button></div>
+  </div>
+  <div id="cases-grid" class="cases-grid"></div>
+  <div id="case-editor">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <h3 id="editor-title" style="font-family:'DM Serif Display',serif;font-size:1.3rem;font-weight:400">Nuevo caso clínico</h3>
+      <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="saveCase()">💾 Guardar</button><button class="btn btn-outline btn-sm" onclick="closeCaseEditor()">Cancelar</button></div>
+    </div>
+    <div class="editor-tabs">
+      <button class="editor-tab active" data-tab="tab-ficha">📋 Ficha</button>
+      <button class="editor-tab" data-tab="tab-heredofam">🧬 Heredofam.</button>
+      <button class="editor-tab" data-tab="tab-nopat">🏃 No pat.</button>
+      <button class="editor-tab" data-tab="tab-pat">🏥 Patológicos</button>
+      <button class="editor-tab" data-tab="tab-padec">🤒 Padecimiento</button>
+      <button class="editor-tab" data-tab="tab-sistemas">🔍 Sistemas</button>
+      <button class="editor-tab" data-tab="tab-ginandro">♀♂ Gine/Andro</button>
+      <button class="editor-tab" data-tab="tab-expfisica">🩺 Exp. física</button>
+      <button class="editor-tab" data-tab="tab-psicosocial">🧠 Psicosocial</button>
+      <button class="editor-tab" data-tab="tab-avatar">😊 Avatar</button>
+    </div>
+    <!-- FICHA -->
+    <div class="tab-content active" id="tab-ficha">
+      <div class="form-row"><div class="form-group"><label>Nombre del paciente</label><input id="f-nombre" type="text" placeholder="Ej. María García López"></div><div class="form-group"><label>Edad</label><input id="f-edad" type="text" placeholder="Ej. 45 años"></div></div>
+      <div class="form-row"><div class="form-group"><label>Sexo</label><select id="f-sexo"><option>Femenino</option><option>Masculino</option></select></div><div class="form-group"><label>Estado civil</label><select id="f-estado-civil"><option>Soltero/a</option><option>Casado/a</option><option>Divorciado/a</option><option>Viudo/a</option><option>Unión libre</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label>Ocupación</label><input id="f-ocupacion" type="text" placeholder="Ej. Ama de casa"></div><div class="form-group"><label>Escolaridad</label><select id="f-escolaridad"><option>Sin escolaridad</option><option>Primaria</option><option>Secundaria</option><option>Preparatoria</option><option>Licenciatura</option><option>Posgrado</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label>Lugar de origen</label><input id="f-origen" type="text" placeholder="Ej. Guerrero"></div><div class="form-group"><label>Residencia</label><input id="f-residencia" type="text" placeholder="Ej. Ecatepec, CDMX"></div></div>
+      <div class="form-group"><label>Motivo de consulta (lo que dice el paciente)</label><textarea id="f-motivo" rows="2" placeholder="Ej. Me duele el estómago"></textarea></div>
+      <div class="form-group"><label>Religión</label><input id="f-religion" type="text" placeholder="Ej. Católica"></div>
+      <div class="form-row"><div class="form-group"><label>Teléfono / Celular</label><input id="f-telefono" type="text" placeholder="Ej. 55 1234 5678"></div><div class="form-group"><label>Familiar responsable</label><input id="f-familiar-resp" type="text" placeholder="Ej. Hijo: Juan García, 55 9876 5432"></div></div>
+    </div>
+    <!-- HEREDOFAMILIARES (por familiar) -->
+    <div class="tab-content" id="tab-heredofam">
+      <p style="font-size:0.78rem;color:var(--txm);margin-bottom:16px;padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--bd)">💡 Llena cada familiar por separado. El paciente solo responderá lo que se le pregunte específicamente (padre, madre, etc). Si no se llena un campo, el paciente dirá que no tiene esa información.</p>
+      <div class="form-group"><label>Padre</label><textarea id="h-padre" rows="2" placeholder="Ej. Vivo, 75 años, DM2 desde los 60, HTA. / Falleció a los 68 de infarto."></textarea></div>
+      <div class="form-group"><label>Madre</label><textarea id="h-madre" rows="2" placeholder="Ej. Viva, 78 años, HTA controlada. / Falleció de cáncer de mama a los 65."></textarea></div>
+      <div class="form-group"><label>Abuelos paternos</label><textarea id="h-abuelos-pat" rows="2" placeholder="Ej. Abuelo con DM2, falleció a los 80. Abuela sana, 90 años."></textarea></div>
+      <div class="form-group"><label>Abuelos maternos</label><textarea id="h-abuelos-mat" rows="2" placeholder="Ej. Abuela con cáncer de mama. Abuelo con HTA."></textarea></div>
+      <div class="form-group"><label>Hermanos</label><textarea id="h-hermanos" rows="2" placeholder="Ej. 3 hermanos: uno con DM2, dos sanos."></textarea></div>
+      <div class="form-group"><label>Hijos</label><textarea id="h-hijos" rows="2" placeholder="Ej. 2 hijos sanos de 25 y 22 años."></textarea></div>
+      <div class="form-group"><label>Pareja/Esposo(a)</label><textarea id="h-pareja" rows="2" placeholder="Ej. Esposo de 55 años, tuvo accidente laboral, ya no trabaja. Sin enfermedades crónicas."></textarea></div>
+      <div class="form-group"><label>Otros familiares relevantes</label><textarea id="h-otros" rows="2" placeholder="Ej. Tía materna con cáncer de mama, primo con epilepsia."></textarea></div>
+    </div>
+    <!-- NO PATOLÓGICOS -->
+    <div class="tab-content" id="tab-nopat">
+      <div class="form-row"><div class="form-group"><label>Alimentación</label><textarea id="np-alimentacion" rows="2" placeholder="Detalla tipo de dieta, horarios, cantidades..."></textarea></div><div class="form-group"><label>Actividad física</label><textarea id="np-ejercicio" rows="2" placeholder="Tipo, frecuencia, duración..."></textarea></div></div>
+      <div class="form-row"><div class="form-group"><label>Tabaquismo</label><input id="np-tabaco" type="text" placeholder="No fuma / 10 cig/día x 15 años"></div><div class="form-group"><label>Alcoholismo</label><input id="np-alcohol" type="text" placeholder="Ocasional / frecuente"></div></div>
+      <div class="form-row"><div class="form-group"><label>Toxicomanías</label><input id="np-toxicos" type="text" placeholder="Niega / describe"></div><div class="form-group"><label>Vivienda</label><textarea id="np-vivienda" rows="2" placeholder="Tipo, servicios, hacinamiento, mascotas..."></textarea></div></div>
+      <div class="form-group"><label>Higiene</label><textarea id="np-higiene" rows="2" placeholder="Frecuencia de baño, higiene bucodental..."></textarea></div>
+      <div class="form-group"><label>Vacunación</label><textarea id="np-vacunas" rows="2" placeholder="Esquema completo/incompleto, cuáles faltan..."></textarea></div>
+      <div class="form-row"><div class="form-group"><label>Sueño</label><textarea id="np-sueno" rows="2" placeholder="Horas, calidad, horario, siestas..."></textarea></div><div class="form-group"><label>Hidratación</label><textarea id="np-hidratacion" rows="2" placeholder="Cuánta agua toma al día, refrescos, jugos..."></textarea></div></div>
+      <div class="form-row"><div class="form-group"><label>Limpieza del hogar</label><textarea id="np-limpieza" rows="2" placeholder="Frecuencia, quién limpia, condiciones generales..."></textarea></div><div class="form-group"><label>Animales en el hogar</label><textarea id="np-animales" rows="2" placeholder="Tipo, cuántos, vacunados, dónde duermen..."></textarea></div></div>
+      <div class="form-group"><label>¿Con cuántas personas vive?</label><input id="np-personas-casa" type="text" placeholder="Ej. 5 personas en 4 habitaciones"></div>
+    </div>
+    <!-- PATOLÓGICOS -->
+    <div class="tab-content" id="tab-pat">
+      <p style="font-size:0.78rem;color:var(--txm);margin-bottom:16px;padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--bd)">💡 Puede tener múltiples diagnósticos simultáneos (ERGE + SII + depresión + cefalea tensional, etc). Descríbelos todos separados por punto.</p>
+      <div class="form-group"><label>Enfermedades crónicas (todas, separadas por punto)</label><textarea id="pp-cronicas" rows="4" placeholder="Ej. DM2 hace 8 años, tratamiento irregular. HTA hace 4 años. Depresión diagnosticada hace 2 años, sin tratamiento. Ansiedad generalizada."></textarea></div>
+      <div class="form-group"><label>Cirugías previas</label><textarea id="pp-cirugias" rows="2" placeholder="Ej. Cesárea hace 25 años, colecistectomía hace 3 años."></textarea></div>
+      <div class="form-group"><label>Hospitalizaciones</label><textarea id="pp-hospital" rows="2" placeholder="Motivo, fecha, duración de cada una..."></textarea></div>
+      <div class="form-group"><label>Transfusiones</label><input id="pp-transfusiones" type="text" placeholder="Niega / sí (cuándo, por qué)"></div>
+      <div class="form-group"><label>Alergias</label><input id="pp-alergias" type="text" placeholder="Medicamentos, alimentos, ambientales..."></div>
+      <div class="form-group"><label>Medicamentos actuales (todos)</label><textarea id="pp-medicamentos" rows="3" placeholder="Nombre, dosis, frecuencia, adherencia de CADA uno..."></textarea></div>
+      <div class="form-group"><label>Traumatismos / fracturas</label><textarea id="pp-traumatismos" rows="2" placeholder="Tipo, fecha, secuelas..."></textarea></div>
+      <div class="form-group"><label>Grupo sanguíneo</label><input id="pp-grupo-sang" type="text" placeholder="Ej. O+, A-, B+, AB+"></div>
+    </div>
+    <!-- PADECIMIENTO ACTUAL -->
+    <div class="tab-content" id="tab-padec">
+      <div class="form-group"><label>Descripción del padecimiento actual</label><textarea id="pa-descripcion" rows="5" placeholder="Cronología detallada del motivo de consulta actual..."></textarea></div>
+      <div class="form-row"><div class="form-group"><label>Inicio</label><input id="pa-inicio" type="text" placeholder="Hace 3 semanas, gradual"></div><div class="form-group"><label>Localización</label><input id="pa-localizacion" type="text" placeholder="Epigastrio"></div></div>
+      <div class="form-row"><div class="form-group"><label>Intensidad</label><input id="pa-intensidad" type="text" placeholder="6/10 EVA"></div><div class="form-group"><label>Desencadenantes</label><input id="pa-desencadenantes" type="text" placeholder="Alimentos grasosos, estrés"></div></div>
+      <div class="form-row"><div class="form-group"><label>Irradiación</label><input id="pa-irradiacion" type="text" placeholder="Ej. Hacia espalda, hombro, brazo izquierdo..."></div><div class="form-group"><label>Carácter del dolor</label><input id="pa-caracter" type="text" placeholder="Ej. Punzante, urente, cólico, opresivo, sordo..."></div></div>
+      <div class="form-group"><label>Atenuantes (qué lo mejora)</label><input id="pa-atenuante" type="text" placeholder="Ej. Reposo, antiácidos, posición fetal..."></div>
+      <div class="form-group"><label>Síntomas acompañantes</label><textarea id="pa-acompanantes" rows="2" placeholder="Náusea, eructos, pirosis, insomnio, ansiedad..."></textarea></div>
+      <div class="form-group"><label>Tratamiento previo para este episodio</label><textarea id="pa-tto-previo" rows="2" placeholder="¿Qué ha tomado? ¿Mejoró o no?"></textarea></div>
+    </div>
+    <!-- SISTEMAS -->
+    <div class="tab-content" id="tab-sistemas">
+      <div class="form-row"><div class="form-group"><label>Cardiovascular</label><textarea id="s-cardio" rows="2" placeholder="Palpitaciones, disnea, dolor torácico..."></textarea></div><div class="form-group"><label>Respiratorio</label><textarea id="s-resp" rows="2" placeholder="Tos, disnea, sibilancias..."></textarea></div></div>
+      <div class="form-row"><div class="form-group"><label>Digestivo</label><textarea id="s-digest" rows="2" placeholder="Náusea, diarrea, estreñimiento, distensión..."></textarea></div><div class="form-group"><label>Genitourinario</label><textarea id="s-genito" rows="2" placeholder="Disuria, hematuria, menstruación..."></textarea></div></div>
+      <div class="form-row"><div class="form-group"><label>Neurológico</label><textarea id="s-neuro" rows="2" placeholder="Cefalea, mareo, parestesias..."></textarea></div><div class="form-group"><label>Musculoesquelético</label><textarea id="s-musculo" rows="2" placeholder="Artralgias, mialgias, contracturas..."></textarea></div></div>
+      <div class="form-row"><div class="form-group"><label>Piel</label><textarea id="s-piel" rows="2" placeholder="Erupciones, prurito, lesiones..."></textarea></div><div class="form-group"><label>Endocrino</label><textarea id="s-endocrino" rows="2" placeholder="Poliuria, polidipsia, cambios de peso..."></textarea></div></div>
+      <div class="form-group"><label>Hematológico</label><textarea id="s-hemato" rows="2" placeholder="Sangrados, moretones fáciles, petequias, anemia..."></textarea></div>
+    </div>
+    <!-- GINECO / ANDRO -->
+    <div class="tab-content" id="tab-ginandro">
+      <p style="font-size:0.78rem;color:var(--txm);margin-bottom:16px;padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--bd)">♀♂ Estos campos se muestran según el sexo indicado en la ficha. Llena lo que aplique al caso.</p>
+      <div class="form-row"><div class="form-group"><label>Inicio de vida sexual</label><input id="ga-ivsa" type="text" placeholder="Ej. 18 años"></div><div class="form-group"><label>Número de parejas sexuales</label><input id="ga-parejas-sex" type="text" placeholder="Ej. 2"></div></div>
+      <div class="form-row"><div class="form-group"><label>ETS (Enf. transmisión sexual)</label><textarea id="ga-ets" rows="2" placeholder="Niega / VPH, herpes, etc."></textarea></div><div class="form-group"><label>Síntomas sexuales</label><textarea id="ga-sintomas-sex" rows="2" placeholder="Dispareunia, disfunción eréctil, disminución libido..."></textarea></div></div>
+      <div class="form-group"><label>Método de planificación familiar</label><input id="ga-metodo-pf" type="text" placeholder="Ej. DIU, OTB, condón, ninguno..."></div>
+      <p style="font-size:0.72rem;color:var(--gold);margin:16px 0 10px;font-weight:600">— GINECOLÓGICOS (si aplica) —</p>
+      <div class="form-row"><div class="form-group"><label>Menarca (1a menstruación)</label><input id="ga-menarca" type="text" placeholder="Ej. 12 años"></div><div class="form-group"><label>Fecha última regla (FUR)</label><input id="ga-fur" type="text" placeholder="Ej. 15/01/2024 o menopausia"></div></div>
+      <div class="form-row"><div class="form-group"><label>Ciclo menstrual (cada cuánto)</label><input id="ga-ciclo" type="text" placeholder="Ej. Cada 28 días, regular/irregular"></div><div class="form-group"><label>Menopausia</label><input id="ga-menopausia" type="text" placeholder="Ej. Desde los 50 años / No aplica"></div></div>
+      <div class="form-row-3"><div class="form-group"><label>Gestas (embarazos)</label><input id="ga-gestas" type="text" placeholder="Ej. 3"></div><div class="form-group"><label>Partos</label><input id="ga-partos" type="text" placeholder="Ej. 1"></div><div class="form-group"><label>Cesáreas</label><input id="ga-cesareas" type="text" placeholder="Ej. 1"></div></div>
+      <div class="form-row"><div class="form-group"><label>Abortos (y causa de c/u)</label><textarea id="ga-abortos" rows="2" placeholder="Ej. 1 aborto espontáneo a las 10 SDG"></textarea></div><div class="form-group"><label>Motivo de cada cesárea/parto</label><textarea id="ga-motivo-obst" rows="2" placeholder="Ej. Cesárea por preeclampsia. Parto eutócico."></textarea></div></div>
+      <div class="form-row"><div class="form-group"><label>Último Papanicolaou</label><input id="ga-papanicolau" type="text" placeholder="Ej. Hace 2 años, normal"></div><div class="form-group"><label>Última mastografía</label><input id="ga-mastografia" type="text" placeholder="Ej. Nunca / Hace 1 año, BIRADS 2"></div></div>
+      <p style="font-size:0.72rem;color:var(--gold);margin:16px 0 10px;font-weight:600">— ANDROLÓGICOS (si aplica) —</p>
+      <div class="form-row"><div class="form-group"><label>Edad aparición vello púbico</label><input id="ga-vello" type="text" placeholder="Ej. 13 años"></div><div class="form-group"><label>Circuncisión</label><input id="ga-circuncision" type="text" placeholder="Sí / No"></div></div>
+      <div class="form-group"><label>Exploración testicular / prostática</label><textarea id="ga-prostata" rows="2" placeholder="Ej. Nunca se ha realizado / PSA normal hace 1 año"></textarea></div>
+    </div>
+    <!-- EXP FÍSICA -->
+    <div class="tab-content" id="tab-expfisica">
+      <div class="form-row-3"><div class="form-group"><label>Temperatura</label><input id="ef-temp" type="text" placeholder="37.2"></div><div class="form-group"><label>FC (lpm)</label><input id="ef-fc" type="text" placeholder="88"></div><div class="form-group"><label>FR (rpm)</label><input id="ef-fr" type="text" placeholder="18"></div></div>
+      <div class="form-row-3"><div class="form-group"><label>PA (mmHg)</label><input id="ef-pa" type="text" placeholder="140/90"></div><div class="form-group"><label>Peso (kg)</label><input id="ef-peso" type="text" placeholder="72"></div><div class="form-group"><label>Talla (cm)</label><input id="ef-talla" type="text" placeholder="165"></div></div>
+      <div class="form-group"><label>Aspecto general</label><textarea id="ef-general" rows="2" placeholder="Consciente, cooperador, facies..."></textarea></div>
+      <div class="form-row"><div class="form-group"><label>Cabeza y cuello</label><textarea id="ef-cabeza" rows="2" placeholder="Normocéfalo, tiroides..."></textarea></div><div class="form-group"><label>Tórax y pulmones</label><textarea id="ef-torax" rows="2" placeholder="Murmullo vesicular..."></textarea></div></div>
+      <div class="form-row"><div class="form-group"><label>Cardiovascular</label><textarea id="ef-cardio" rows="2" placeholder="Ruidos cardiacos, soplos..."></textarea></div><div class="form-group"><label>Abdomen</label><textarea id="ef-abdomen" rows="2" placeholder="Blando, doloroso, peristalsis..."></textarea></div></div>
+      <div class="form-row"><div class="form-group"><label>Extremidades</label><textarea id="ef-extremidades" rows="2" placeholder="Pulsos, edema, fuerza..."></textarea></div><div class="form-group"><label>Neurológico</label><textarea id="ef-neuro-ef" rows="2" placeholder="Reflejos, pares craneales..."></textarea></div></div>
+      <div class="form-group"><label>Notas de exploración</label><textarea id="ef-notas" rows="2" placeholder="Hallazgos importantes, IMC, glucemia..."></textarea></div>
+    </div>
+    <!-- PSICOSOCIAL (NUEVO) -->
+    <div class="tab-content" id="tab-psicosocial">
+      <p style="font-size:0.78rem;color:var(--txm);margin-bottom:16px;padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--bd)">🧠 Esta sección es clave para la integración sociopsicobiológica. Llena con detalle para que el estudiante pueda explorar las dimensiones psicológica y social.</p>
+      <div class="form-group"><label>Estado emocional / Salud mental</label><textarea id="ps-emocional" rows="3" placeholder="Ej. Se siente triste desde hace meses. Llora con frecuencia. Ha perdido interés en actividades. Siente que no vale la pena. Ansiedad constante."></textarea></div>
+      <div class="form-group"><label>Estrés y factores estresantes</label><textarea id="ps-estres" rows="3" placeholder="Ej. Problemas económicos graves. Esposo sin trabajar. Deudas. Preocupación por hijos. Burnout por cuidar a la familia."></textarea></div>
+      <div class="form-group"><label>Red de apoyo</label><textarea id="ps-red-apoyo" rows="2" placeholder="Ej. Tiene una hermana cercana pero vive lejos. Vecina que la ayuda. No tiene apoyo del esposo. Iglesia como refugio."></textarea></div>
+      <div class="form-group"><label>Situación económica</label><textarea id="ps-economia" rows="2" placeholder="Ej. Ingresos insuficientes. Solo ella aporta vendiendo comida. No alcanza para medicamentos."></textarea></div>
+      <div class="form-group"><label>Relación de pareja</label><textarea id="ps-pareja" rows="2" placeholder="Ej. Relación tensa desde el accidente del esposo. Él se deprimió y se volvió irritable. Ella siente que carga con todo."></textarea></div>
+      <div class="form-group"><label>Eventos traumáticos o pérdidas recientes</label><textarea id="ps-eventos" rows="2" placeholder="Ej. Falleció su madre hace 6 meses. No pudo hacer duelo. Desde entonces empeoró todo."></textarea></div>
+      <div class="form-group"><label>Diagnósticos psicológicos/psiquiátricos</label><textarea id="ps-diagnosticos" rows="2" placeholder="Ej. Depresión mayor, ansiedad generalizada, síndrome de burnout del cuidador."></textarea></div>
+    </div>
+    <!-- AVATAR -->
+    <div class="tab-content" id="tab-avatar">
+      <div class="form-row"><div class="form-group"><label>Tono de piel</label><select id="av-skin"><option value="#f5c5a3">Claro</option><option value="#d4956a">Moreno claro</option><option value="#c08060" selected>Moreno medio</option><option value="#8b5a2b">Moreno oscuro</option><option value="#5c3317">Oscuro</option></select></div><div class="form-group"><label>Cabello</label><select id="av-hair"><option value="#2c1810" selected>Negro</option><option value="#5c3a1e">Castaño oscuro</option><option value="#8b6914">Castaño claro</option><option value="#c8a96e">Rubio</option><option value="#808080">Canoso</option><option value="#ffffff">Blanco</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label>Tipo de cabello</label><select id="av-hairtype"><option value="short">Corto</option><option value="medium">Medio</option><option value="long">Largo</option><option value="bald">Sin cabello</option></select></div><div class="form-group"><label>Ropa</label><select id="av-clothes"><option value="#4a90d9">Azul</option><option value="#e74c3c">Rojo</option><option value="#2ecc71">Verde</option><option value="#f39c12">Naranja</option><option value="#9b59b6">Morado</option><option value="#34495e">Gris oscuro</option><option value="#ecf0f1">Blanco</option></select></div></div>
+      <div class="form-group"><label>Emoción inicial</label><select id="av-initial-emotion"><option value="neutral">Neutral</option><option value="sadness">Triste</option><option value="fear">Asustado/a</option><option value="anxiety">Ansioso/a</option></select></div>
+      <div class="form-group" style="margin-top:16px"><label>Vista previa</label><div style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:24px;display:flex;justify-content:center"><div id="avatar-preview" style="width:160px;height:160px"></div></div><button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="updateAvatarPreview()">🔄 Actualizar</button></div>
+      <div class="form-group"><label>Mapa emocional (JSON, opcional)</label><textarea id="av-emotional-map" rows="4" placeholder='{"dolor":"pain","muerte":"sadness","familia":"joy"}'></textarea><p style="font-size:0.72rem;color:var(--txm);margin-top:6px">Palabras clave → emociones automáticas.</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="student-view">
+  <div class="topbar">
+    <div class="topbar-logo"><div class="li">🩺</div>Paciente<span>Virtual</span></div>
+    <span class="case-name" id="case-name-display">—</span>
+    <div class="spacer"></div>
+    <div class="audio-toggle active" id="audio-toggle" onclick="toggleAudio()">🔊 <span id="audio-label">Voz ON</span></div>
+    <div class="progress-ring"><span id="progress-pct">0%</span><div class="progress-bar-mini"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div></div>
+    <button class="back-btn" style="margin-left:8px" onclick="backToSplash()">← Salir</button>
+  </div>
+  <div class="avatar-panel">
+    <div class="avatar-container"><svg id="main-avatar" class="avatar-svg" viewBox="0 0 200 220"></svg></div>
+    <div class="emotion-display"><div class="emotion-badge emo-neutral" id="emotion-badge"><span id="emotion-icon">😐</span><span id="emotion-name">Neutral</span></div><span class="emotion-sublabel">Estado emocional</span></div>
+    <div id="speaking-indicator"><div class="dot-bounce"></div><div class="dot-bounce"></div><div class="dot-bounce"></div><span style="margin-left:4px">Hablando...</span></div>
+    <div class="speech-bubble" id="speech-bubble">Selecciona un caso clínico para comenzar.</div>
+    <div class="patient-info-mini" id="patient-info-mini" style="display:none"><h4 id="pi-name">—</h4><div class="info-row"><span>Edad</span><span id="pi-age">—</span></div><div class="info-row"><span>Sexo</span><span id="pi-sex">—</span></div><div class="info-row"><span>Ocupación</span><span id="pi-occ">—</span></div></div>
+    <div class="checklist" id="section-checklist"><h5>Secciones exploradas</h5></div>
+    <div style="display:flex;gap:8px;margin-top:auto;flex-wrap:wrap;justify-content:center"><button class="btn btn-outline btn-sm" onclick="showCaseSelector()">📂 Cambiar caso</button></div>
+  </div>
+  <div class="chat-panel">
+    <div class="chat-messages" id="chat-messages"><div class="message system">Selecciona un caso clínico y comienza la entrevista. Preséntate con el paciente para que sepa cómo dirigirse a ti.</div></div>
+    <div class="typing-indicator" id="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+    <div class="chat-input-area">
+      <div class="input-row">
+        <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+        <textarea id="message-input" placeholder="Escribe tu pregunta al paciente..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end"><button id="finish-btn" onclick="showFeedback()">📊 Finalizar y ver retroalimentación</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="case-selector-modal" class="modal-backdrop"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h3 style="font-family:'DM Serif Display',serif;font-size:1.3rem;font-weight:400">Seleccionar caso clínico</h3><button class="btn btn-outline btn-sm" onclick="closeCaseSelector()">✕</button></div><div id="student-cases-list"></div></div></div>
+<div id="feedback-modal" class="modal-backdrop"><div class="modal-box feedback-box"><h2>📊 Retroalimentación</h2><div id="feedback-content"></div><div style="display:flex;gap:10px;margin-top:24px"><button class="btn btn-primary" onclick="closeFeedback()">Cerrar</button><button class="btn btn-outline" onclick="restartInterview()">🔄 Nueva entrevista</button></div></div></div>
+<div id="password-modal" class="modal-backdrop" style="z-index:1000"><div class="modal-box modal-box-sm" id="password-box" style="text-align:center"><div style="font-size:2.5rem;margin-bottom:14px">🔐</div><h3 style="font-family:'DM Serif Display',serif;font-size:1.4rem;font-weight:400;margin-bottom:6px">Acceso Docente</h3><p style="font-size:0.82rem;color:var(--txm);margin-bottom:24px">Contraseña del panel</p><input id="pwd-input" type="password" placeholder="Contraseña" style="width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:13px 18px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:1rem;text-align:center;letter-spacing:0.15em;margin-bottom:10px;outline:none" onkeydown="if(event.key==='Enter')checkPassword()" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--bd)'"><p id="pwd-error" style="display:none;color:var(--danger);font-size:0.82rem;margin-bottom:10px">Contraseña incorrecta.</p><div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-outline" style="flex:1" onclick="closePasswordModal()">Cancelar</button><button class="btn btn-primary" style="flex:1" onclick="checkPassword()">Ingresar</button></div></div></div>
+
+<script>
+let cases=JSON.parse(localStorage.getItem('pv_cases')||'[]'),currentCase=null,editingCaseIndex=null,conversationLog=[],sectionsCovered={},messageCount=0,isRecording=false,recognition=null,synth=window.speechSynthesis,currentEmotion='neutral',voices=[],audioEnabled=true,doctorTitle='doctor(a)';
+const SECTIONS=[{key:'ficha',label:'Ficha de identificación',icon:'📋'},{key:'heredofam',label:'Ant. heredofamiliares',icon:'🧬'},{key:'nopat',label:'Ant. no patológicos',icon:'🏃'},{key:'pat',label:'Ant. patológicos',icon:'🏥'},{key:'padec',label:'Padecimiento actual',icon:'🤒'},{key:'sistemas',label:'Sist. y aparatos',icon:'🔍'},{key:'ginandro',label:'Gineco/Andrológicos',icon:'♀♂'},{key:'expfisica',label:'Exploración física',icon:'🩺'},{key:'psicosocial',label:'Psicosocial',icon:'🧠'}];
+const EMOTIONS={neutral:{name:'Neutral',icon:'😐',cls:'emo-neutral'},joy:{name:'Alegría',icon:'😊',cls:'emo-joy'},sadness:{name:'Tristeza',icon:'😢',cls:'emo-sadness'},fear:{name:'Miedo',icon:'😨',cls:'emo-fear'},anger:{name:'Enojo',icon:'😠',cls:'emo-anger'},disgust:{name:'Asco',icon:'🤢',cls:'emo-disgust'},surprise:{name:'Sorpresa',icon:'😲',cls:'emo-surprise'},anxiety:{name:'Ansiedad',icon:'😰',cls:'emo-anxiety'},pain:{name:'Dolor',icon:'😣',cls:'emo-pain'},shame:{name:'Vergüenza',icon:'😳',cls:'emo-shame'}};
+const EMOTION_KEYWORDS={sadness:['muerte','falleci','triste','llorar','soledad','depres','difunto'],joy:['bien','mejor','alegr','feliz','contento','hijos','nietos','gracias'],fear:['miedo','asustado','cáncer','tumor','operac','cirugía','grave','mortal'],anger:['enojado','molesto','frustrado','harto','coraje'],disgust:['asco','náusea','vómito'],surprise:['no sabía','inesperado','primera vez'],pain:['dolor','duele','puntada','ardor','quemazón','intenso'],anxiety:['nervioso','ansioso','angustia','estrés','preocupado'],shame:['vergüenza','pena','íntimo','privado','sexual']};
+const SECTION_KEYWORDS={ficha:['nombre','llama','edad','años','trabajo','trabaja','casad','solter','religión','domicilio','ocupa','presenta','dónde vive'],heredofam:['padre','madre','abuelo','abuela','hermano','hermana','hijo','hija','pareja','esposo','esposa','familia','heredita'],nopat:['come','alimenta','ejercicio','fuma','tabaco','alcohol','drogas','casa','vivienda','higiene','baño','vacuna','duerme','sueño','hidratación','agua','limpieza','animal','mascota','cuántas personas','quién vive'],pat:['enfermedad','crónica','diabetes','hipertensión','operac','cirugía','hospitali','alergia','medicamento','toma','diagnóst'],padec:['dolor','síntoma','molestia','qué siente','cuándo empezó','cómo empezó','hace cuánto','motivo','queja','problem'],sistemas:['corazón','pulmón','respi','tos','orina','intestino','cabeza','mareo','articulaci','piel','nervio','endocr','digest'],expfisica:['temperatura','presión','pulso','peso','talla','ausculta','palpación','percusión','inspecc','signos vitales'],ginandro:['menstruación','regla','embarazo','parto','cesárea','aborto','sexual','papanicolau','mastografía','menopausia','menarca','anticonceptivo','planificación','próstata','testicular','circuncisión','libido','pareja sexual','ets'],psicosocial:['ánimo','siente','emocion','estrés','llora','triste','preocup','ansied','depres','nervio','apoyo','económic','dinero','pareja','relación','burnout','duelo','pérdida']};
+
+function GV(id){const e=document.getElementById(id);return e?e.value:''}
+function SV(id,v){const e=document.getElementById(id);if(e)e.value=v||''}
+
+window.onload=()=>{if(synth){voices=synth.getVoices();synth.onvoiceschanged=()=>{voices=synth.getVoices()}}setupSpeechRecognition();renderSectionChecklist();loadDemoCase()};
+function loadDemoCase(){const ids=cases.map(c=>c.id);if(!ids.includes('demo-1')){cases.push({id:'demo-1',nombre:'María Hernández García',edad:'52 años',sexo:'Femenino',estadoCivil:'Casada',ocupacion:'Ama de casa y vende comida',escolaridad:'Secundaria',origen:'Guerrero',residencia:'Ecatepec, CDMX',motivo:'Dolor en el estómago y me siento muy mal',religion:'Católica',telefono:'55 2341 8877',familiarResp:'Hija: Laura Hernández, 55 9988 7766',heredofam:{padre:'Falleció de infarto a los 68 años. Tenía diabetes tipo 2.',madre:'Viva, 78 años, hipertensión controlada.',abuelosPat:'Abuelo con diabetes, falleció a los 75. Abuela sana.',abuelosMat:'Abuela con cáncer de mama. Abuelo con HTA.',hermanos:'3 hermanos: uno con diabetes tipo 2, dos sanos.',hijos:'2 hijos sanos de 28 y 25 años.',pareja:'Esposo de 55, accidente laboral hace 6 meses, fractura de cadera, ya no trabaja, está deprimido e irritable.',otros:'Tía materna falleció de cáncer de mama a los 65.'},nopat:{alimentacion:'3 comidas. Dieta rica en carbohidratos y grasas. Tortillas, frijoles, refrescos. Poca fruta y verdura.',ejercicio:'No realiza. Dice que no tiene tiempo.',tabaco:'No fuma.',alcohol:'Ocasional, 1 vez/mes.',toxicos:'Niega.',vivienda:'Casa propia, 4 cuartos, 6 personas. Servicios completos. Tiene perro.',higiene:'Baño diario. Higiene bucodental 2 veces/día.',vacunas:'Esquema incompleto.',sueno:'Antes dormía 7 horas. Ahora solo 4-5 horas. Se despierta a las 3am.',hidratacion:'Toma poca agua, como 2 vasos al día. Toma mucho refresco, unos 2 al día.',limpieza:'Ella limpia la casa diario pero a veces ya no le da tiempo por cuidar a la suegra.',animales:'Tiene un perro que duerme en el patio. Está vacunado.',personasCasa:'6 personas en 4 cuartos.'},pat:{cronicas:'DM2 hace 8 años, tratamiento irregular. HTA hace 4 años. Depresión diagnosticada hace 1 año sin tratamiento. Ansiedad generalizada. Síndrome de colon irritable hace 3 años. Cefalea tensional crónica.',cirugias:'Cesárea hace 28 años.',hospital:'Cesárea (5 días) y descontrol de glucosa hace 2 años (3 días).',transfusiones:'Niega.',alergias:'Penicilina: ronchas e hinchazón.',medicamentos:'Metformina 850mg c/12h (irregular, no le alcanza). Enalapril 10mg c/24h. Le recetaron sertralina pero nunca la compró.',traumatismos:'Niega.',grupoSang:'O+'},padec:{descripcion:'Dolor epigástrico tipo ardor hace 3 semanas. Empeora con grasoso/picante. Eructos, llenura, pirosis nocturna. También distensión abdominal y alternancia diarrea/estreñimiento de años. Cefalea en banda casi diaria. No duerme bien. Muy cansada y triste. Pérdida de peso.',inicio:'Ardor hace 3 semanas. Lo demás lleva meses empeorando.',localizacion:'Epigastrio, sube al esófago. Cabeza en banda.',intensidad:'Estómago 6/10, cabeza 5/10',desencadenantes:'Grasoso, picante, café, estrés, acostarse tras comer',irradiacion:'El ardor sube al esófago y a veces siente que le llega a la garganta. El dolor de cabeza no se va a ningún lado.',caracter:'El del estómago es tipo ardor, quemante. El de la cabeza es como una presión, opresivo.',atenuante:'El ardor mejora un poco con los antiácidos pero vuelve. El de la cabeza a veces mejora con paracetamol.',acompanantes:'Eructos, pirosis, distensión, diarrea/estreñimiento, cefalea, insomnio, fatiga, tristeza, pérdida de peso',ttoPrevio:'Antiácidos de farmacia, mejoría parcial. Paracetamol para cabeza casi diario.'},sistemas:{cardio:'Niega palpitaciones, dolor torácico, disnea.',resp:'Niega tos, expectoración.',digest:'Distensión abdominal, alternancia diarrea/estreñimiento. Eructos.',genito:'Menopausia hace 2 años. Niega sangrado, flujo.',neuro:'Cefalea tensional en banda casi diaria, sin aura.',musculo:'Artralgias en rodillas. Contractura cervical.',piel:'Sin lesiones.',endocrino:'Poliuria y polidipsia leves. Perdió 4 kg en 2 meses.',hemato:'Niega sangrados anormales, moretones fáciles o petequias.'},ginandro:{ivsa:'18 años',parejaSex:'1 (solo su esposo)',ets:'Niega.',sintomasSex:'Disminución de la libido desde hace más de 1 año. Dispareunia ocasional.',metodoPF:'Ninguno actualmente. Antes usó DIU por 10 años.',menarca:'13 años',fur:'Menopausia desde los 50 años',ciclo:'Era regular cada 28-30 días antes de la menopausia.',menopausia:'Desde los 50 años, hace 2 años.',gestas:'3',partos:'1',cesareas:'1',abortos:'1 aborto espontáneo a las 8 semanas en su segundo embarazo. No se supo la causa.',motivoObst:'Primer embarazo: parto normal. Segundo: aborto espontáneo. Tercero: cesárea por preeclampsia.',papanicolau:'Hace 3 años, resultado normal.',mastografia:'Nunca se ha realizado.',vello:'',circuncision:'',prostata:''},psicosocial:{emocional:'Se siente triste hace más de 6 meses. Llora sola. Perdió interés en todo. Sin energía. A veces piensa que no vale la pena seguir así pero no ha pensado en hacerse daño.',estres:'Problemas económicos graves. Ella sola genera ingresos. Deudas médicas del esposo. Cuida suegra con demencia. Nadie la ayuda.',redApoyo:'Hermana en Guerrero habla por teléfono. Vecina ayuda con suegra a veces. La iglesia la tranquiliza. No tiene apoyo del esposo.',economia:'Insuficiente. Vende comida pero apenas alcanza. Sin seguro. A veces no compra medicamentos.',pareja:'Relación muy tensa desde el accidente. Él se volvió irritable y le grita. Ella carga con todo. Ya no se comunican.',eventos:'Padre falleció hace 1 año, no pudo hacer duelo. Accidente del esposo fue traumático.',diagnosticos:'Depresión mayor sin tratamiento. Ansiedad generalizada. Burnout del cuidador. Duelo no resuelto.'},expfisica:{temp:'37.1',fc:'82',fr:'16',pa:'148/92',peso:'74',talla:'158',general:'Mujer 52 años, sobrepeso, cansada, ojeras. Orientada, consciente.',cabeza:'Normocéfala. Contractura cervical.',torax:'Murmullo vesicular bilateral.',cardio:'Ruidos rítmicos, sin soplos.',abdomen:'Blando, doloroso en epigastrio. Distensión leve. Peristalsis aumentada.',extremidades:'Sin edema. Pulsos presentes.',neuro:'Sin focalización. Contractura cervical.',notas:'IMC 29.6. Glucemia capilar 186 mg/dL.'},avatar:{skin:'#c08060',hair:'#2c1810',hairtype:'medium',clothes:'#4a90d9',initialEmotion:'sadness',emotionalMap:'{"dolor":"pain","muerte":"sadness","familia":"sadness","diabetes":"fear","dinero":"anxiety","esposo":"sadness","hijo":"joy","suegra":"anxiety","padre":"sadness","sola":"sadness","llorar":"sadness","triste":"sadness"}'},active:false});}if(!ids.includes('demo-2')){cases.push({id:'demo-2',nombre:'Luis Fernando Martínez Mendoza',edad:'28 años',sexo:'Masculino',estadoCivil:'Viudo/a',ocupacion:'Médico residente de Ginecología y Obstetricia, primer año',escolaridad:'Licenciatura',origen:'Tijuana, México',residencia:'Lomas de Chapultepec, Ciudad de México',motivo:'Dolor de cabeza',religion:'Católica',telefono:'55 2341 3869',familiarResp:'No tiene. No tiene familia cerca y no confía en nadie de su residencia.',
+heredofam:{padre:'Vivo, 55 años. Hipertensión arterial y diabetes mellitus tipo 2, mal control. No sé mucho más porque me alejé de ellos hace mucho tiempo.',madre:'Viva, 52 años. Hipertensión arterial e hipotiroidismo. No sé cuál es su tratamiento, perdí contacto con ella.',abuelosPat:'Mi abuelo paterno falleció de un infarto agudo al miocardio a los 62 años. Mi abuela paterna tiene obesidad y posiblemente síndrome de apnea obstructiva del sueño.',abuelosMat:'La verdad desconozco completamente de mis abuelos maternos, doctor.',hermanos:'Tengo 2 hermanos pero aparentemente están sanos. No sé dónde están ni tengo contacto con ellos.',hijos:'Tengo un hijo de 6 meses de edad, aparentemente sano.',pareja:'Mi esposa... falleció. Tuvo complicaciones durante el parto de nuestro hijo.',otros:''},
+nopat:{alimentacion:'Muy mala, doctor. Como una vez al día, a veces menos. Principalmente comida de calle o lo que haya en el servicio de ginecología: carnitas, tortas, tacos, lo que sea. Rara vez voy al comedor del hospital donde es más balanceado porque no me da tiempo.',ejercicio:'No hago ningún tipo de actividad física. No tengo tiempo entre la residencia y cuidar a mi hijo.',tabaco:'Fumo entre 5 y 10 cigarros diarios. Empecé hace 4 meses.',alcohol:'Tomo alrededor de 2 cervezas diarias, incluso cuando estoy de guardia. Me pongo cubrebocas para que no me huelan los demás.',toxicos:'Empecé a tomar clonazepam hace 4 meses. Me lo robaba de los servicios del hospital para poder dormir.',vivienda:'Departamento rentado con una habitación, comedor, sala y un baño. Cuenta con agua potable, drenaje, electricidad y todo lo demás.',higiene:'Dudosa, doctor. No me puedo bañar diario por las guardias o porque no hay agua caliente en mi casa. Intento hacerlo cada dos días por lo menos. Higiene bucodental como una vez al día o a veces ninguna.',vacunas:'Esquema incompleto. No tengo las últimas dosis de influenza ni COVID.',sueno:'Duermo entre 2 y 3 horas diarias por cuidar a mi hijo y porque me despierto con falta de aire y sensación de opresión en el pecho. Cuando estoy de guardia duermo aproximadamente una hora o no duermo por el trabajo.',hidratacion:'Como 600 ml de agua al día. Tomo Red Bull y café en exceso para poder estar despierto durante los turnos y estar alerta.',limpieza:'Intento limpiar cada semana por cuestiones de mi hijo. También cambio ropa de cama y todo lo demás cada semana.',animales:'No tengo.',personasCasa:'Solo vivimos mi hijo y yo en el departamento.'},
+pat:{cronicas:'No me han diagnosticado nada.',cirugias:'Apendicectomía a los 16 años.',hospital:'A los 16 años por la apendicectomía, estuve 2 días sin complicaciones.',transfusiones:'Niega.',alergias:'Niega.',medicamentos:'Metilfenidato 10 mg antes de comenzar cada turno en el hospital y 20 mg antes de cada guardia, cada 4 días.',traumatismos:'Niega.',grupoSang:'O+'},
+padec:{descripcion:'Tengo un dolor de cabeza que empezó hace 4 meses. Siento como si el cerebro me explotara, es muy pulsátil. Ha empeorado con el tiempo. También me siento muy cansado, con vértigo, visión borrosa, náuseas, estreñimiento, a veces diarrea, vómitos, pirosis. Ya no quiero hacer nada. Estoy muy cansado de todo.',inicio:'Hace 4 meses, ha empeorado progresivamente.',localizacion:'Región parietal y occipital del cráneo.',intensidad:'6/10 en escala EVA normalmente, cuando empeora llega a 8/10.',desencadenantes:'Estar en quirófano, estar frente a pacientes, recordar lo que pasó con mi esposa, saber que no estoy cerca de mi hijo.',irradiacion:'Se irradia hacia la parte frontal del cráneo.',caracter:'Punzante y opresivo.',atenuante:'Paracetamol 750 mg cada 8 horas, lo tomo diario. Alivia un poco pero no del todo.',acompanantes:'Vértigo, visión borrosa, náuseas, estreñimiento, diarrea, vómitos, pirosis, fatiga extrema, no querer hacer nada.',ttoPrevio:'Paracetamol 750 mg cada 8 horas diario.'},
+sistemas:{cardio:'Palpitaciones frecuentes, dolor torácico, disnea de esfuerzo, taquicardia.',resp:'Tos seca, a veces productiva, disnea, expectoración.',digest:'Diarrea como una vez a la semana, estreñimiento, vómito, distensión abdominal.',genito:'Disminución de la libido sexual, infecciones urinarias recurrentes, ardor al orinar, poliuria.',neuro:'Temblores, vértigo, visión borrosa, parestesias en miembros superiores e inferiores, pérdida de la noción del tiempo, episodios de disociación.',musculo:'Artralgias en rodillas, contractura cervical.',piel:'Resequedad en piel, pelo y uñas frágiles, aparición de hematomas sin razón aparente.',endocrino:'Aumento de 10 kg en 4 meses, intolerancia al frío, sudoración nocturna, polidipsia.',hemato:'Moretones que aparecen fácilmente, petequias.'},
+ginandro:{ivsa:'17 años',parejaSex:'3',ets:'Niega.',sintomasSex:'Disminución de la libido sexual desde hace 6 meses.',metodoPF:'Ninguno actualmente. Antes usaba condón.',menarca:'',fur:'',ciclo:'',menopausia:'',gestas:'',partos:'',cesareas:'',abortos:'',motivoObst:'',papanicolau:'',mastografia:'',vello:'13 años',circuncision:'No.',prostata:'No se ha realizado exploración testicular ni prostática.'},
+psicosocial:{emocional:'Me siento triste desde hace 6 meses. Lloro solo. Perdí el interés en todo. No tengo energía. A veces pienso que la vida no vale nada, que no vale la pena seguir así, que mi hijo estaría mejor sin mí y que lo que hago no es necesario.',estres:'Problemas económicos graves. Solo me mantengo de la beca de la residencia que son 6,500 pesos quincenales. Pago a una vecina para que cuide a mi hijo cuando estoy en el hospital. Tengo que comprar pañales, leche, renta y todo lo demás. No alcanza para nada.',redApoyo:'No tengo a nadie, doctor. Mi familia está en Tijuana. No tengo amigos. La familia de mi esposa me dejó después de lo que pasó. En la residencia no confío en nadie.',economia:'Solo tengo la beca de 6,500 quincenales. Pago vecina para cuidar al bebé, renta, pañales, leche y todo. A veces no me alcanza ni para comer.',pareja:'Mi esposa falleció durante complicaciones en el parto de nuestro hijo. No he podido llevar el duelo bien porque me hicieron volver al hospital muy pronto, no había suficiente personal. Me obligaron a regresar.',eventos:'Mi esposa murió por complicaciones en el parto. Fue muy traumático. Me castigaron en el hospital y siento que si yo hubiera estado ahí en ese momento, no hubiera pasado eso. Es algo que me atormenta todos los días.',diagnosticos:'Ninguno.'},
+expfisica:{temp:'36.7',fc:'125',fr:'18',pa:'148/92',peso:'95',talla:'160',general:'Hombre de 28 años con sobrepeso, muy cansado, ojeras marcadas, desaliñado. Orientado y consciente.',cabeza:'Normocéfalo. Contractura cervical.',torax:'Murmullo vesicular bilateral.',cardio:'Ruidos rítmicos, sin soplos.',abdomen:'Blando, doloroso en epigastrio. Distensión leve. Peristalsis aumentada.',extremidades:'Edema +1 en miembros inferiores. Pulsos presentes. Hematomas en miembros superiores.',neuro:'Sin focalización. Contractura cervical.',notas:'IMC 37.1 (obesidad grado II). Glucemia capilar 186 mg/dL.'},
+avatar:{skin:'#d4956a',hair:'#2c1810',hairtype:'short',clothes:'#34495e',initialEmotion:'sadness',emotionalMap:'{"dolor":"pain","muerte":"sadness","esposa":"sadness","hijo":"sadness","familia":"sadness","dinero":"anxiety","hospital":"anxiety","residencia":"anxiety","guardia":"anxiety","quirofano":"fear","parto":"sadness","solo":"sadness","llorar":"sadness","triste":"sadness","culpa":"sadness","castigo":"anger","cerveza":"shame","clonazepam":"shame","fumar":"shame"}'},active:true});}saveCases()}
+const PROFESSOR_PASSWORD='iztacala2025';
+function enterAs(r){if(r==='professor')showPasswordModal();else{document.getElementById('splash').style.display='none';document.getElementById('student-view').style.display='grid';showCaseSelector()}}
+function showPasswordModal(){document.getElementById('password-modal').classList.add('open');SV('pwd-input','');document.getElementById('pwd-error').style.display='none';setTimeout(()=>document.getElementById('pwd-input').focus(),150)}
+function closePasswordModal(){document.getElementById('password-modal').classList.remove('open')}
+function checkPassword(){if(GV('pwd-input')===PROFESSOR_PASSWORD){closePasswordModal();document.getElementById('splash').style.display='none';document.getElementById('professor-panel').style.display='block';renderCases()}else{document.getElementById('pwd-error').style.display='block';SV('pwd-input','');document.getElementById('pwd-input').focus();const b=document.getElementById('password-box');b.style.animation='none';b.offsetHeight;b.style.animation='shake 0.4s ease'}}
+function backToSplash(){document.getElementById('splash').style.display='flex';document.getElementById('professor-panel').style.display='none';document.getElementById('student-view').style.display='none';if(synth)synth.cancel()}
+
+function generateAvatarSVG(cfg,emotion,cid){emotion=emotion||'neutral';const sk=cfg.skin||'#c08060',hr=cfg.hair||'#2c1810',cl=cfg.clothes||'#4a90d9',ht=cfg.hairtype||'medium';const EX={neutral:{ey:'M72 95Q78 92 84 95 M116 95Q122 92 128 95',mo:'M85 122Q100 128 115 122',b1:'M70 85Q82 82 88 85',b2:'M112 85Q118 82 130 85',eo:4},joy:{ey:'M72 97Q78 90 84 97 M116 97Q122 90 128 97',mo:'M82 118Q100 135 118 118',b1:'M70 82Q82 78 88 82',b2:'M112 82Q118 78 130 82',eo:4},sadness:{ey:'M72 95Q78 92 84 95 M116 95Q122 92 128 95',mo:'M85 128Q100 120 115 128',b1:'M70 88Q82 84 88 88',b2:'M112 84Q118 88 130 88',eo:4},fear:{ey:'M70 93Q78 87 86 93 M114 93Q122 87 130 93',mo:'M88 122Q100 119 112 122',b1:'M68 80Q80 86 88 80',b2:'M112 80Q120 86 132 80',eo:6},anger:{ey:'M72 95Q78 92 84 95 M116 95Q122 92 128 95',mo:'M85 126Q100 120 115 126',b1:'M70 86Q82 90 88 87',b2:'M112 87Q118 90 130 86',eo:3},disgust:{ey:'M72 95Q78 92 84 95 M116 95Q122 92 128 95',mo:'M88 124Q96 119 104 121Q110 119 114 124',b1:'M70 85Q82 82 88 85',b2:'M112 82Q118 85 130 85',eo:3},surprise:{ey:'M70 92Q78 85 86 92 M114 92Q122 85 130 92',mo:'M90 120Q100 134 110 120',b1:'M68 79Q80 75 88 79',b2:'M112 79Q120 75 132 79',eo:7},anxiety:{ey:'M72 94Q78 90 84 94 M116 94Q122 90 128 94',mo:'M88 125Q100 121 112 125',b1:'M70 84Q80 88 88 84',b2:'M112 84Q120 88 130 84',eo:5},pain:{ey:'M72 95Q78 93 84 95 M116 95Q122 93 128 95',mo:'M88 124Q100 120 112 124',b1:'M70 87Q80 83 88 87',b2:'M112 83Q120 87 130 87',eo:3},shame:{ey:'M72 97Q78 95 84 97 M116 97Q122 95 128 97',mo:'M88 125Q100 122 112 125',b1:'M70 86Q82 83 88 86',b2:'M112 83Q118 86 130 86',eo:3}};const ex=EX[emotion]||EX.neutral;const HP={short:'<ellipse cx="100" cy="72" rx="38" ry="24" fill="'+hr+'"/>',medium:'<ellipse cx="100" cy="72" rx="38" ry="24" fill="'+hr+'"/><path d="M62 72Q58 120 64 150Q72 155 72 140Q68 110 72 90Z" fill="'+hr+'"/><path d="M138 72Q142 120 136 150Q128 155 128 140Q132 110 128 90Z" fill="'+hr+'"/>',long:'<ellipse cx="100" cy="72" rx="38" ry="24" fill="'+hr+'"/><path d="M62 72Q55 130 62 190Q72 198 72 180Q66 130 72 90Z" fill="'+hr+'"/><path d="M138 72Q145 130 138 190Q128 198 128 180Q134 130 128 90Z" fill="'+hr+'"/>',bald:''};const svg='<ellipse cx="100" cy="165" rx="55" ry="30" fill="'+sk+'" opacity="0.3"/><rect x="55" y="135" width="90" height="80" rx="20" fill="'+cl+'"/><rect x="30" y="140" width="30" height="55" rx="12" fill="'+cl+'"/><rect x="140" y="140" width="30" height="55" rx="12" fill="'+cl+'"/><ellipse cx="100" cy="100" rx="38" ry="45" fill="'+sk+'"/>'+(HP[ht]||'')+'<path d="'+ex.b1+'" stroke="'+hr+'" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="'+ex.b2+'" stroke="'+hr+'" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="'+ex.ey+'" stroke="#2c1810" stroke-width="'+ex.eo+'" fill="none" stroke-linecap="round"/><path d="'+ex.mo+'" stroke="#8b4513" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="86" cy="110" rx="5" ry="3" fill="'+sk+'" opacity="0.7"/><ellipse cx="114" cy="110" rx="5" ry="3" fill="'+sk+'" opacity="0.7"/>';if(cid)document.getElementById(cid).innerHTML='<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">'+svg+'</svg>';return svg}
+function renderAvatar(e){if(!currentCase)return;const s=document.getElementById('main-avatar');if(!s)return;s.innerHTML=generateAvatarSVG(currentCase.avatar||{},e);const em=EMOTIONS[e]||EMOTIONS.neutral;const b=document.getElementById('emotion-badge');if(b){b.className='emotion-badge '+em.cls;b.innerHTML='<span>'+em.icon+'</span><span>'+em.name+'</span>'}s.style.transform='scale(0.96)';setTimeout(()=>{s.style.transition='transform 0.3s';s.style.transform='scale(1)'},10)}
+function updateAvatarPreview(){generateAvatarSVG({skin:GV('av-skin'),hair:GV('av-hair'),hairtype:GV('av-hairtype'),clothes:GV('av-clothes')},GV('av-initial-emotion'),'avatar-preview')}
+
+function saveCases(){localStorage.setItem('pv_cases',JSON.stringify(cases))}
+function renderCases(){const g=document.getElementById('cases-grid');if(!cases.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--txm);padding:48px"><p>📋 No hay casos.</p></div>';return}g.innerHTML=cases.map((c,i)=>'<div class="case-card '+(c.active?'active-case':'')+'">'+(c.active?'<span class="case-badge">Activo</span>':'')+'<h4>'+(c.nombre||'Sin nombre')+'</h4><p>'+(c.edad||'?')+' · '+(c.sexo||'?')+' · '+(c.motivo||'')+'</p><div class="case-actions"><button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openCaseEditor('+i+')">✏️ Editar</button><button class="btn btn-teal btn-xs" onclick="event.stopPropagation();setActiveCase('+i+')">✓ Activar</button><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteCase('+i+')">🗑</button></div></div>').join('')}
+function setActiveCase(i){cases.forEach((c,j)=>c.active=j===i);saveCases();renderCases();showToast('✅ Activado')}
+function deleteCase(i){if(confirm('¿Eliminar?')){cases.splice(i,1);saveCases();renderCases()}}
+function selectCase(i){cases.forEach((c,j)=>c.active=j===i);saveCases();renderCases()}
+function openCaseEditor(idx){editingCaseIndex=idx;document.getElementById('case-editor').style.display='block';document.getElementById('editor-title').textContent=idx===null?'Nuevo caso':'Editar caso';if(idx!==null){const c=cases[idx];SV('f-nombre',c.nombre);SV('f-edad',c.edad);SV('f-sexo',c.sexo);SV('f-estado-civil',c.estadoCivil);SV('f-ocupacion',c.ocupacion);SV('f-escolaridad',c.escolaridad);SV('f-origen',c.origen);SV('f-residencia',c.residencia);SV('f-motivo',c.motivo);SV('f-religion',c.religion);SV('f-telefono',c.telefono);SV('f-familiar-resp',c.familiarResp);const h=c.heredofam||{};SV('h-padre',h.padre);SV('h-madre',h.madre);SV('h-abuelos-pat',h.abuelosPat);SV('h-abuelos-mat',h.abuelosMat);SV('h-hermanos',h.hermanos);SV('h-hijos',h.hijos);SV('h-pareja',h.pareja);SV('h-otros',h.otros);const np=c.nopat||{};SV('np-alimentacion',np.alimentacion);SV('np-ejercicio',np.ejercicio);SV('np-tabaco',np.tabaco);SV('np-alcohol',np.alcohol);SV('np-toxicos',np.toxicos);SV('np-vivienda',np.vivienda);SV('np-higiene',np.higiene);SV('np-vacunas',np.vacunas);SV('np-sueno',np.sueno);SV('np-hidratacion',np.hidratacion);SV('np-limpieza',np.limpieza);SV('np-animales',np.animales);SV('np-personas-casa',np.personasCasa);const pp=c.pat||{};SV('pp-cronicas',pp.cronicas);SV('pp-cirugias',pp.cirugias);SV('pp-hospital',pp.hospital);SV('pp-transfusiones',pp.transfusiones);SV('pp-alergias',pp.alergias);SV('pp-medicamentos',pp.medicamentos);SV('pp-traumatismos',pp.traumatismos);SV('pp-grupo-sang',pp.grupoSang);const pa=c.padec||{};SV('pa-descripcion',pa.descripcion);SV('pa-inicio',pa.inicio);SV('pa-localizacion',pa.localizacion);SV('pa-intensidad',pa.intensidad);SV('pa-irradiacion',pa.irradiacion);SV('pa-caracter',pa.caracter);SV('pa-atenuante',pa.atenuante);SV('pa-desencadenantes',pa.desencadenantes);SV('pa-acompanantes',pa.acompanantes);SV('pa-tto-previo',pa.ttoPrevio);const s=c.sistemas||{};SV('s-cardio',s.cardio);SV('s-resp',s.resp);SV('s-digest',s.digest);SV('s-genito',s.genito);SV('s-neuro',s.neuro);SV('s-musculo',s.musculo);SV('s-piel',s.piel);SV('s-endocrino',s.endocrino);SV('s-hemato',s.hemato);const ga=c.ginandro||{};SV('ga-ivsa',ga.ivsa);SV('ga-parejas-sex',ga.parejaSex);SV('ga-ets',ga.ets);SV('ga-sintomas-sex',ga.sintomasSex);SV('ga-metodo-pf',ga.metodoPF);SV('ga-menarca',ga.menarca);SV('ga-fur',ga.fur);SV('ga-ciclo',ga.ciclo);SV('ga-menopausia',ga.menopausia);SV('ga-gestas',ga.gestas);SV('ga-partos',ga.partos);SV('ga-cesareas',ga.cesareas);SV('ga-abortos',ga.abortos);SV('ga-motivo-obst',ga.motivoObst);SV('ga-papanicolau',ga.papanicolau);SV('ga-mastografia',ga.mastografia);SV('ga-vello',ga.vello);SV('ga-circuncision',ga.circuncision);SV('ga-prostata',ga.prostata);const ps=c.psicosocial||{};SV('ps-emocional',ps.emocional);SV('ps-estres',ps.estres);SV('ps-red-apoyo',ps.redApoyo);SV('ps-economia',ps.economia);SV('ps-pareja',ps.pareja);SV('ps-eventos',ps.eventos);SV('ps-diagnosticos',ps.diagnosticos);const ef=c.expfisica||{};SV('ef-temp',ef.temp);SV('ef-fc',ef.fc);SV('ef-fr',ef.fr);SV('ef-pa',ef.pa);SV('ef-peso',ef.peso);SV('ef-talla',ef.talla);SV('ef-general',ef.general);SV('ef-cabeza',ef.cabeza);SV('ef-torax',ef.torax);SV('ef-cardio',ef.cardio);SV('ef-abdomen',ef.abdomen);SV('ef-extremidades',ef.extremidades);SV('ef-neuro-ef',ef.neuro);SV('ef-notas',ef.notas);const av=c.avatar||{};SV('av-skin',av.skin);SV('av-hair',av.hair);SV('av-hairtype',av.hairtype);SV('av-clothes',av.clothes);SV('av-initial-emotion',av.initialEmotion);SV('av-emotional-map',av.emotionalMap)}else{document.querySelectorAll('#case-editor input,#case-editor textarea').forEach(e=>e.value='');document.querySelectorAll('#case-editor select').forEach(e=>e.selectedIndex=0)}document.getElementById('case-editor').scrollIntoView({behavior:'smooth'});updateAvatarPreview()}
+function closeCaseEditor(){document.getElementById('case-editor').style.display='none';editingCaseIndex=null}
+function saveCase(){const c={id:editingCaseIndex!==null?cases[editingCaseIndex].id:'case-'+Date.now(),active:editingCaseIndex!==null?cases[editingCaseIndex].active:false,nombre:GV('f-nombre'),edad:GV('f-edad'),sexo:GV('f-sexo'),estadoCivil:GV('f-estado-civil'),ocupacion:GV('f-ocupacion'),escolaridad:GV('f-escolaridad'),origen:GV('f-origen'),residencia:GV('f-residencia'),motivo:GV('f-motivo'),religion:GV('f-religion'),telefono:GV('f-telefono'),familiarResp:GV('f-familiar-resp'),heredofam:{padre:GV('h-padre'),madre:GV('h-madre'),abuelosPat:GV('h-abuelos-pat'),abuelosMat:GV('h-abuelos-mat'),hermanos:GV('h-hermanos'),hijos:GV('h-hijos'),pareja:GV('h-pareja'),otros:GV('h-otros')},nopat:{alimentacion:GV('np-alimentacion'),ejercicio:GV('np-ejercicio'),tabaco:GV('np-tabaco'),alcohol:GV('np-alcohol'),toxicos:GV('np-toxicos'),vivienda:GV('np-vivienda'),higiene:GV('np-higiene'),vacunas:GV('np-vacunas'),sueno:GV('np-sueno'),hidratacion:GV('np-hidratacion'),limpieza:GV('np-limpieza'),animales:GV('np-animales'),personasCasa:GV('np-personas-casa')},pat:{cronicas:GV('pp-cronicas'),cirugias:GV('pp-cirugias'),hospital:GV('pp-hospital'),transfusiones:GV('pp-transfusiones'),alergias:GV('pp-alergias'),medicamentos:GV('pp-medicamentos'),traumatismos:GV('pp-traumatismos'),grupoSang:GV('pp-grupo-sang')},padec:{descripcion:GV('pa-descripcion'),inicio:GV('pa-inicio'),localizacion:GV('pa-localizacion'),intensidad:GV('pa-intensidad'),irradiacion:GV('pa-irradiacion'),caracter:GV('pa-caracter'),atenuante:GV('pa-atenuante'),desencadenantes:GV('pa-desencadenantes'),acompanantes:GV('pa-acompanantes'),ttoPrevio:GV('pa-tto-previo')},sistemas:{cardio:GV('s-cardio'),resp:GV('s-resp'),digest:GV('s-digest'),genito:GV('s-genito'),neuro:GV('s-neuro'),musculo:GV('s-musculo'),piel:GV('s-piel'),endocrino:GV('s-endocrino'),hemato:GV('s-hemato')},ginandro:{ivsa:GV('ga-ivsa'),parejaSex:GV('ga-parejas-sex'),ets:GV('ga-ets'),sintomasSex:GV('ga-sintomas-sex'),metodoPF:GV('ga-metodo-pf'),menarca:GV('ga-menarca'),fur:GV('ga-fur'),ciclo:GV('ga-ciclo'),menopausia:GV('ga-menopausia'),gestas:GV('ga-gestas'),partos:GV('ga-partos'),cesareas:GV('ga-cesareas'),abortos:GV('ga-abortos'),motivoObst:GV('ga-motivo-obst'),papanicolau:GV('ga-papanicolau'),mastografia:GV('ga-mastografia'),vello:GV('ga-vello'),circuncision:GV('ga-circuncision'),prostata:GV('ga-prostata')},psicosocial:{emocional:GV('ps-emocional'),estres:GV('ps-estres'),redApoyo:GV('ps-red-apoyo'),economia:GV('ps-economia'),pareja:GV('ps-pareja'),eventos:GV('ps-eventos'),diagnosticos:GV('ps-diagnosticos')},expfisica:{temp:GV('ef-temp'),fc:GV('ef-fc'),fr:GV('ef-fr'),pa:GV('ef-pa'),peso:GV('ef-peso'),talla:GV('ef-talla'),general:GV('ef-general'),cabeza:GV('ef-cabeza'),torax:GV('ef-torax'),cardio:GV('ef-cardio'),abdomen:GV('ef-abdomen'),extremidades:GV('ef-extremidades'),neuro:GV('ef-neuro-ef'),notas:GV('ef-notas')},avatar:{skin:GV('av-skin'),hair:GV('av-hair'),hairtype:GV('av-hairtype'),clothes:GV('av-clothes'),initialEmotion:GV('av-initial-emotion'),emotionalMap:GV('av-emotional-map')}};if(editingCaseIndex!==null)cases[editingCaseIndex]=c;else cases.push(c);saveCases();renderCases();closeCaseEditor();showToast('💾 Guardado')}
+document.addEventListener('click',e=>{if(e.target.classList.contains('editor-tab')){document.querySelectorAll('.editor-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));e.target.classList.add('active');document.getElementById(e.target.dataset.tab).classList.add('active');if(e.target.dataset.tab==='tab-avatar')updateAvatarPreview()}});
+function showCaseSelector(){document.getElementById('case-selector-modal').classList.add('open');const l=document.getElementById('student-cases-list');if(!cases.length)l.innerHTML='<p style="color:var(--txm);text-align:center;padding:24px">No hay casos.</p>';else l.innerHTML=cases.map((c,i)=>'<div class="case-card" style="margin-bottom:12px;cursor:pointer" onclick="loadCase('+i+')"><h4>'+(c.nombre||'?')+'</h4><p>'+(c.edad||'?')+' · '+(c.sexo||'?')+'</p><p style="margin-top:6px;color:var(--warn);font-size:0.82rem">"'+(c.motivo||'?')+'"</p></div>').join('')}
+function closeCaseSelector(){document.getElementById('case-selector-modal').classList.remove('open')}
+function loadCase(i){currentCase=cases[i];closeCaseSelector();doctorTitle='doctor(a)';initInterview()}
+function initInterview(){conversationLog=[];sectionsCovered={};messageCount=0;document.getElementById('chat-messages').innerHTML='';document.getElementById('case-name-display').textContent=currentCase.nombre;document.getElementById('patient-info-mini').style.display='block';document.getElementById('pi-name').textContent=currentCase.nombre;document.getElementById('pi-age').textContent=currentCase.edad;document.getElementById('pi-sex').textContent=currentCase.sexo;document.getElementById('pi-occ').textContent=currentCase.ocupacion;const ie=(currentCase.avatar&&currentCase.avatar.initialEmotion)||'neutral';currentEmotion=ie;renderAvatar(ie);renderSectionChecklist();addSystemMessage('Preséntate con el paciente para que sepa cómo dirigirse a ti.');const w='Buenos días. Pase, tome asiento.';addPatientMessage(w,ie);speakText(w);updateProgress()}
+function detectDoctorTitle(text){const t=text.toLowerCase();if(t.includes('doctora')||t.includes('soy la doctor'))doctorTitle='doctora';else if(t.includes('doctor')&&!t.includes('doctora'))doctorTitle='doctor';const m=t.match(/(?:soy\s+(?:el|la)\s+)?(?:doctor(?:a)?)\s+([a-záéíóúñü]+)/i)||t.match(/me llamo\s+([a-záéíóúñü]+)/i)||t.match(/mi nombre es\s+([a-záéíóúñü]+)/i);if(m&&m[1]&&m[1].length>1){const n=m[1].charAt(0).toUpperCase()+m[1].slice(1);doctorTitle=doctorTitle.split(' ')[0]+' '+n}return null}
+function sendMessage(){const inp=document.getElementById('message-input');const t=inp.value.trim();if(!t)return;if(!currentCase){addSystemMessage('⚠️ Selecciona un caso.');inp.value='';autoResize(inp);return}inp.value='';autoResize(inp);processStudentMessage(t)}
+function processStudentMessage(text){if(!currentCase)return;addStudentMessage(text);detectSectionsCovered(text);messageCount++;updateProgress();if(messageCount<=2)detectDoctorTitle(text);document.getElementById('typing-indicator').classList.add('visible');scrollChat();setTimeout(()=>{document.getElementById('typing-indicator').classList.remove('visible');let r;try{r=generatePatientResponse(text)}catch(e){r={response:'Disculpe, no le entendí.',emotion:'surprise'}}addPatientMessage(r.response,r.emotion);speakText(r.response)},800+Math.random()*800)}
+function scrollChat(){const m=document.getElementById('chat-messages');if(m)setTimeout(()=>m.scrollTop=m.scrollHeight,50)}
+function DR(){return doctorTitle}
+function NI(){const r=['Lo siento, '+DR()+', eso no lo sé.','No sabría decirle eso, '+DR()+'.','De eso no tengo información, '+DR()+'.','Mmm, no estoy segura de eso, '+DR()+'.'];return r[Math.floor(Math.random()*r.length)]}
+
+
+function generatePatientResponse(q){
+const t=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),tr=q.toLowerCase(),c=currentCase,av=c.avatar||{},ps=c.psicosocial||{},h=c.heredofam||{},np=c.nopat||{},pt=c.pat||{},pa=c.padec||{},si=c.sistemas||{},ef=c.expfisica||{};
+let em=detectEmotion(tr,av.emotionalMap);const isFem=c.sexo==='Femenino';
+// Helper: check if word exists as meaningful term (not inside other word)
+function has(w){return t.includes(w)||tr.includes(w)}
+function hasAny(){for(let i=0;i<arguments.length;i++)if(has(arguments[i]))return true;return false}
+function R(txt,emo){return{response:txt,emotion:emo||'neutral'}}
+function RNI(){return R(NI(),'neutral')}
+function sad(txt){return txt&&(txt.toLowerCase().includes('fallec')||txt.toLowerCase().includes('murio')||txt.toLowerCase().includes('murió'))}
+
+// ============================================
+// 1. GREETING (highest priority - first 2 messages)
+// ============================================
+if(messageCount<=2&&hasAny('hola','buenos dias','buenas tardes','buenas noches','soy el ','soy la ','mi nombre','me llamo','me presento','buen dia')){
+detectDoctorTitle(q);return R('Mucho gusto, '+DR()+'. Gracias por recibirme. '+(c.motivo?'Vengo porque '+c.motivo+'.':'No me he sentido bien.'),'anxiety')}
+
+// ============================================
+// 2. HEREDOFAMILIARES (check BEFORE ficha to avoid 'edad' in 'enfermedad' collision)
+// ============================================
+// Specific family members first
+if(hasAny('su padre','tu padre','papa','papá','de su padre','su papa')&&!hasAny('abuelo','abuela')){if(!h.padre)return RNI();return R(h.padre,sad(h.padre)?'sadness':'neutral')}
+if(hasAny('su madre','tu madre','mama','mamá','de su madre','su mama')&&!hasAny('abuelo','abuela')){if(!h.madre)return RNI();return R(h.madre,sad(h.madre)?'sadness':'neutral')}
+if(hasAny('abuelo paterno','abuelos paterno','abuelo de su papa','abuelo de su padre','abuela paterna')){if(!h.abuelosPat)return RNI();return R(h.abuelosPat,'neutral')}
+if(hasAny('abuelo materno','abuelos materno','abuelo de su mama','abuelo de su madre','abuela materna')){if(!h.abuelosMat)return RNI();return R(h.abuelosMat,'neutral')}
+if(hasAny('abuelo','abuela','abuelos')&&!hasAny('paterno','materno')){const b=[h.abuelosPat,h.abuelosMat].filter(Boolean);if(!b.length)return RNI();return R('Por parte de mi papá: '+b[0]+(b[1]?'. Por parte de mi mamá: '+b[1]:''),'neutral')}
+if(hasAny('hermano','hermana','hermanos')){if(!h.hermanos)return RNI();return R(h.hermanos,'neutral')}
+if(hasAny('hijo','hija','hijos')&&!hasAny('suegr')){if(!h.hijos)return RNI();return R(h.hijos,'joy')}
+if(hasAny('esposo','esposa','marido')&&!hasAny('relacion','como va','como esta','como le va','como se llev')&&!hasAny('economico','dinero')){if(!h.pareja)return RNI();return R(h.pareja,sad(h.pareja)?'sadness':'neutral')}
+if(hasAny('tio','tia','primo','prima','sobrino','otro familiar','demas familia','otros familiares')){if(!h.otros)return R('No sé de más enfermedades en otros familiares, '+DR()+'.','neutral');return R(h.otros,'neutral')}
+// Generic family question - guide the student to ask specifically
+if(hasAny('enfermedad en la familia','enfermedades en la familia','enfermedades de la familia','enfermedad de su familia','antecedentes familiares','heredofamiliar','enfermedades familiares','familia enferm','alguien en su familia','familia alguna enferm','familia padece','familiar enferm','familiar con','familia tiene','enfermedades hereditarias')){return R('Pues mire, '+DR()+', habría que ir uno por uno. ¿De quién quiere que le platique primero? ¿De mi papá, mi mamá, hermanos, abuelos...?','neutral')}
+if(has('familia')&&hasAny('enferm','padec','salud','diagnosticado','alguna','antecedente')){return R('Sí hay algunas enfermedades en mi familia, '+DR()+'. ¿Le platico de mi papá, mi mamá, o de quién?','neutral')}
+
+// ============================================
+// 3. FICHA DE IDENTIFICACIÓN
+// ============================================
+if(hasAny('como se llama','su nombre','como te llam','cual es su nombre'))return R('Me llamo '+c.nombre+', '+DR()+'.','neutral');
+if(hasAny('cuantos anos','que edad','cuantos anos tiene')&&!hasAny('padre','madre','hermano','hijo','esposo','abuel'))return R('Tengo '+(c.edad||'no sé exactamente')+', '+DR()+'.','neutral');
+if(hasAny('estado civil','es casad','es solter','tiene pareja','es viud','es divorc')){if(!c.estadoCivil)return RNI();const ec=c.estadoCivil;let r=ec;if(isFem)r=ec.replace('Casado/a','Casada').replace('Soltero/a','Soltera').replace('Divorciado/a','Divorciada').replace('Viudo/a','Viuda').replace('/a','a');else r=ec.replace('Casado/a','Casado').replace('Soltero/a','Soltero').replace('Divorciado/a','Divorciado').replace('Viudo/a','Viudo').replace('/a','o');return R('Soy '+r.toLowerCase()+', '+DR()+'.','neutral')}
+if(hasAny('donde vive','domicilio','reside','direccion')&&!hasAny('quien vive','con quien')){if(!c.residencia)return RNI();return R('Vivo en '+c.residencia+'. Soy de '+(c.origen||'por aquí')+'.','neutral')}
+if(hasAny('a que se dedica','en que trabaja','cual es su trabajo','ocupacion','que hace usted')&&!hasAny('empeora','mejor','peor')){if(!c.ocupacion)return RNI();return R('Me dedico a '+c.ocupacion+', '+DR()+'.','neutral')}
+if(hasAny('escolaridad','estudio','estudios','que estudio','hasta que grado','escuela','prepa','universidad')){if(!c.escolaridad)return RNI();return R('Llegué hasta '+c.escolaridad.toLowerCase()+', '+DR()+'.','neutral')}
+if(hasAny('religion','religioso','fe','iglesia','cree en dios','creyente')){if(!c.religion)return RNI();return R('Soy '+c.religion.toLowerCase()+', '+DR()+'. Me da paz.','neutral')}
+if(hasAny('que le trae','por que viene','que lo trae','que la trae','en que le puedo ayudar','motivo de consulta','a que viene','como le puedo ayudar','que le sucede'))return R(c.motivo?c.motivo+', '+DR()+'. Ya no aguanto.':'Me siento muy mal, '+DR()+'.','pain');
+if(hasAny('telefono','celular','numero','llamar','comunicar')){if(!c.telefono)return RNI();return R('Mi número es '+c.telefono+', '+DR()+'.','neutral')}
+if(hasAny('familiar responsable','a quien avisamos','contacto de emergencia','en caso de emergencia','alguien a quien llamar')){if(!c.familiarResp)return RNI();return R('Puede hablar con '+c.familiarResp+', '+DR()+'.','neutral')}
+
+// ============================================
+// 4. NO PATOLÓGICOS
+// ============================================
+if(hasAny('que come','alimentacion','dieta','como come','desayun','comida','que desayuna','que cena','frutas','verduras')){if(!np.alimentacion)return RNI();return R(np.alimentacion,'neutral')}
+if(hasAny('ejercicio','actividad fisica','deporte','camina','gimnasio','correr')){if(!np.ejercicio)return RNI();return R(np.ejercicio,'shame')}
+if(hasAny('fuma','tabaco','cigarro','tabaquismo','cigarrillo')){if(!np.tabaco)return RNI();return R(np.tabaco,'neutral')}
+if(hasAny('alcohol','alcoholismo','toma alcohol','bebe alcohol','cerveza','copa','vino')&&!hasAny('medicament','pastill')){if(!np.alcohol)return RNI();return R(np.alcohol,'neutral')}
+if(hasAny('droga','toxico','marihuana','sustancia','cocaina','toxicomania')){if(!np.toxicos)return RNI();return R(np.toxicos,'shame')}
+if(hasAny('vivienda','tipo de casa','servicios basicos','agua potable','luz electrica','drenaje','hacinamiento')&&!hasAny('quien vive','con quien')){if(!np.vivienda)return RNI();return R(np.vivienda,'neutral')}
+if(hasAny('higiene','bano','aseo personal','dental','dientes','bucal','bucodental')){if(!np.higiene)return RNI();return R(np.higiene,'neutral')}
+if(hasAny('vacuna','inmunizacion','esquema de vacunacion','cartilla','vacunado')){if(!np.vacunas)return RNI();return R(np.vacunas,'neutral')}
+if(hasAny('como duerme','cuantas horas duerme','habitos de sueno','patron de sueno','sueno')&&!hasAny('emocional','animo','ultimamente')){if(!np.sueno)return RNI();return R(np.sueno,'neutral')}
+if(hasAny('hidratacion','cuanta agua','toma agua','liquidos','cuantos vasos','cuantos litros')){if(!np.hidratacion)return RNI();return R(np.hidratacion,'neutral')}
+if(hasAny('limpieza','limpia la casa','aseo del hogar','hogar limpio','quien limpia','limpieza del hogar')){if(!np.limpieza)return RNI();return R(np.limpieza,'neutral')}
+if(hasAny('animal','mascota','perro','gato','animales en casa','animales en el hogar')){if(!np.animales)return RNI();return R(np.animales,'neutral')}
+if(hasAny('cuantas personas viven','cuantas personas en casa','cuantos viven','cuantos son en casa','hacinamiento')){if(!np.personasCasa)return RNI();return R(np.personasCasa+', '+DR()+'.','neutral')}
+
+// ============================================
+// 5. PATOLÓGICOS PERSONALES
+// ============================================
+if(hasAny('enfermedad','cronico','cronica','padece usted','diagnosticado','que le han dicho que tiene')&&!hasAny('familia','padre','madre','hermano','abuel','heredo')){if(!pt.cronicas)return R('No me han diagnosticado nada, '+DR()+'.','neutral');return R(pt.cronicas,'anxiety')}
+if(hasAny('diabetes','azucar','glucosa','diabetico','diabetica')&&!hasAny('familia','padre','madre','hermano')){if(!pt.cronicas||!/diabet/i.test(pt.cronicas))return R('No, de diabetes no, '+DR()+'.','neutral');const dm=pt.cronicas.split('.').find(s=>/diabet/i.test(s));return R((dm||pt.cronicas).trim(),'anxiety')}
+if(hasAny('hipertension','presion alta')&&!hasAny('vital','explora','cuanto tiene de presion','cuanto esta su presion')&&!hasAny('familia','padre','madre')){if(!pt.cronicas||!/hiperten|HTA|presion alta/i.test(pt.cronicas))return R('No tengo presión alta, '+DR()+'.','neutral');const ht=pt.cronicas.split('.').find(s=>/hiperten|HTA|presion/i.test(s));return R((ht||pt.cronicas).trim(),'neutral')}
+if(hasAny('depresion','deprimido','deprimida','diagnostico psic','psiquiatric')&&!hasAny('familia','padre','madre')){const dx=ps.diagnosticos||pt.cronicas;if(!dx||!/depres/i.test(dx))return R('No me han dicho que tenga depresión, '+DR()+'.','neutral');const d=(pt.cronicas||'').split('.').find(s=>/depres/i.test(s))||(ps.diagnosticos||'');return R(d.trim(),'sadness')}
+if(hasAny('ansiedad','ansioso','ansiosa')&&!hasAny('siente','como se','ultimamente')&&!hasAny('familia')){const dx=ps.diagnosticos||pt.cronicas;if(!dx||!/ansied/i.test(dx))return R('No me han diagnosticado ansiedad, '+DR()+'.','neutral');const a=(pt.cronicas||'').split('.').find(s=>/ansied/i.test(s))||(ps.diagnosticos||'');return R(a.trim(),'anxiety')}
+if(hasAny('operacion','cirugia','operado','operada','le han operado')){if(!pt.cirugias)return R('No me han operado, '+DR()+'.','neutral');return R(pt.cirugias,'neutral')}
+if(hasAny('hospitalizado','hospitalizada','internado','internada','hospital ingresad')){if(!pt.hospital)return R('No he estado '+(isFem?'hospitalizada':'hospitalizado')+', '+DR()+'.','neutral');return R(pt.hospital,'neutral')}
+if(hasAny('transfusion','sangre le han')){if(!pt.transfusiones)return RNI();return R(pt.transfusiones==='Niega.'?'No, nunca me han puesto sangre, '+DR()+'.':pt.transfusiones,'neutral')}
+if(hasAny('alergia','alergico','alergica','reaccion alergica')){if(!pt.alergias)return R('No tengo alergias, '+DR()+'.','neutral');return R('Sí, soy '+(isFem?'alérgica':'alérgico')+' a '+pt.alergias+', '+DR()+'.','fear')}
+if(hasAny('medicamento','pastilla','medicina','que toma','esta tomando','tratamiento actual','farmacos')){if(!pt.medicamentos)return R('No tomo nada, '+DR()+'.','neutral');return R(pt.medicamentos,'neutral')}
+if(hasAny('traumatismo','fractura','golpe fuerte','accidente')&&hasAny('usted','suyo','suya','ha tenido','tuvo')){if(!pt.traumatismos||pt.traumatismos==='Niega.')return R('No, yo no he tenido accidentes, '+DR()+'.','neutral');return R(pt.traumatismos,'neutral')}
+if(hasAny('grupo sanguineo','tipo de sangre','que tipo de sangre','grupo y rh','rh')){if(!pt.grupoSang)return RNI();return R('Soy '+pt.grupoSang+', '+DR()+'.','neutral')}
+
+// ============================================
+// 6. PADECIMIENTO ACTUAL
+// ============================================
+if(hasAny('cuando empezo','desde cuando','inicio','hace cuanto','cuanto tiempo lleva','cuando inicio')){if(!pa.inicio)return RNI();return R('Empezó '+pa.inicio+', '+DR()+'. Al principio no le hice caso.','pain')}
+if(hasAny('donde duele','donde le duele','localizacion','en que parte','donde siente','ubicar el dolor','señale','señaleme')){if(!pa.localizacion)return RNI();return R('Aquí me duele, '+DR()+', en '+pa.localizacion+'.','pain')}
+if(hasAny('intensidad','cuanto duele','escala','del 1 al 10','tan fuerte','que tan fuerte','eva')){if(!pa.intensidad)return RNI();return R('Como un '+pa.intensidad+', '+DR()+'. A veces más, a veces menos.','pain')}
+if(hasAny('empeora','agrava','que lo hace peor','desencadena','que lo provoca','que lo causa','que lo mejora','que lo alivia','mejora con')){if(hasAny('mejora','alivia','atenua','calma','disminuye')){if(!pa.atenuante)return RNI();return R(pa.atenuante+', '+DR()+'.','neutral')}if(!pa.desencadenantes)return RNI();return R('Se pone peor con '+pa.desencadenantes+', '+DR()+'.','disgust')}
+if(hasAny('irradia','irradiacion','se corre','se va hacia','se extiende','se pasa','hacia donde va')){if(!pa.irradiacion)return RNI();return R(pa.irradiacion,'pain')}
+if(hasAny('tipo de dolor','caracter','como es el dolor','punzante','urente','colico','opresivo','quemante','sordo','pulsatil','como lo describe','como lo siente')){if(!pa.caracter)return RNI();return R(pa.caracter,'pain')}
+if(hasAny('que lo calma','que lo atenua','que lo mejora','que lo alivia','mejora con','disminuye con')){if(!pa.atenuante)return RNI();return R(pa.atenuante,'neutral')}
+if(hasAny('acompana','otros sintomas','que mas siente','ademas del','aparte del','junto con')){if(!pa.acompanantes)return R('Solo eso, '+DR()+'.','neutral');return R('También tengo '+pa.acompanantes+', '+DR()+'.','anxiety')}
+if(hasAny('tomo algo','se automedico','remedio','que ha hecho para','ha tomado algo','se ha tratado')&&!hasAny('previo','anterior')){if(!pa.ttoPrevio)return R('No he tomado nada, '+DR()+'.','neutral');return R(pa.ttoPrevio,'neutral')}
+if(hasAny('platiqueme','cuenteme','describame','como es','como empezo','que siente','que es lo que le pasa','expliqueme')){if(!pa.descripcion)return R(c.motivo||NI(),'pain');return R(pa.descripcion,'pain')}
+
+// ============================================
+// 7. INTERROGATORIO POR APARATOS Y SISTEMAS
+// ============================================
+if(hasAny('corazon','palpitacion','cardiovascular','dolor de pecho','opresion en el pecho','taquicardia')){if(!si.cardio)return RNI();return R(si.cardio,'neutral')}
+if(hasAny('tos','respirar','pulmon','disnea','falta de aire','respiratorio','sibilancia')){if(!si.resp)return RNI();return R(si.resp,'neutral')}
+if(hasAny('digestivo','estomago','evacuacion','intestin','diarrea','estrenimiento','colitis','distension','gases','flatulencia')&&!hasAny('donde duele','localizacion')){if(!si.digest)return RNI();return R(si.digest,'pain')}
+if(hasAny('orina','orinar','urinario','disuria','menstruacion','regla','sangrado vaginal','flujo vaginal','genitourinario')){if(!si.genito)return RNI();return R(si.genito,'neutral')}
+if(hasAny('dolor de cabeza','cefalea','migrana','jaqueca')&&!hasAny('donde duele')){if(!si.neuro)return RNI();return R(si.neuro,'pain')}
+if(hasAny('hueso','articulacion','muscular','rodilla','contractura','cuello','espalda','artralgia','mialgia','musculoesqueletico')){if(!si.musculo)return RNI();return R(si.musculo,'pain')}
+if(hasAny('piel','roncha','mancha','erupcion','comezon','prurito','dermatologico')){if(!si.piel)return RNI();return R(si.piel,'neutral')}
+if(hasAny('tiroides','endocrino','sed excesiva','poliuria','polidipsia','sudoracion','cambio de peso')){if(!si.endocrino)return RNI();return R(si.endocrino,'neutral')}
+if(hasAny('hematologico','sangrado','moretones','petequias','anemia','sangra facil','hemoglobina','palido')){if(!si.hemato)return RNI();return R(si.hemato,'neutral')}
+
+// ============================================
+// 7.5 GINECOLÓGICOS / ANDROLÓGICOS
+// ============================================
+var ga=c.ginandro||{};
+if(hasAny('vida sexual','relaciones sexuales','inicio sexual','primera vez','ivsa','cuando inicio su vida sexual')){if(!ga.ivsa)return RNI();return R('Empecé mi vida sexual a los '+ga.ivsa+', '+DR()+'.','shame')}
+if(hasAny('parejas sexuales','cuantas parejas','numero de parejas')){if(!ga.parejaSex)return RNI();return R(ga.parejaSex+', '+DR()+'.','shame')}
+if(hasAny('enfermedad de transmision','ets','its','venerea','infeccion sexual','transmision sexual')){if(!ga.ets)return RNI();return R(ga.ets,'neutral')}
+if(hasAny('sintoma sexual','disfuncion','dispareunia','libido','erectil','eyaculacion','dolor en relaciones')){if(!ga.sintomasSex)return RNI();return R(ga.sintomasSex,'shame')}
+if(hasAny('planificacion','metodo anticonceptivo','anticoncepcion','planificacion familiar','diu','condon','pastillas anticonceptivas','implante')){if(!ga.metodoPF)return RNI();return R(ga.metodoPF,'neutral')}
+if(hasAny('menarca','primera menstruacion','primera regla','cuando le bajo','a que edad le bajo')){if(!ga.menarca)return RNI();return R('Mi primera menstruación fue a los '+ga.menarca+', '+DR()+'.','neutral')}
+if(hasAny('ultima regla','fecha de ultima regla','fur','ultima menstruacion','cuando fue su ultima regla')){if(!ga.fur)return RNI();return R(ga.fur+', '+DR()+'.','neutral')}
+if(hasAny('ciclo menstrual','cada cuanto le baja','regla regular','periodo regular','cada cuantos dias','duracion de regla')){if(!ga.ciclo)return RNI();return R(ga.ciclo,'neutral')}
+if(hasAny('menopausia','climaterio','ya no le baja','dejo de menstruar')){if(!ga.menopausia)return RNI();return R(ga.menopausia,'neutral')}
+if(hasAny('embarazo','gestaciones','gestas','cuantos embarazos','cuantas veces embarazada','embarazado')){if(!ga.gestas)return RNI();return R('He tenido '+ga.gestas+' embarazo(s), '+DR()+'.','neutral')}
+if(hasAny('parto','partos','cuantos partos','parto normal','parto vaginal')){if(!ga.partos)return RNI();return R(ga.partos+' parto(s), '+DR()+'.','neutral')}
+if(hasAny('cesarea','cesareas','cuantas cesareas')){if(!ga.cesareas)return RNI();return R(ga.cesareas+' cesárea(s), '+DR()+'.'+(ga.motivoObst?' '+ga.motivoObst:''),'neutral')}
+if(hasAny('aborto','abortos','perdida gestacional','perdida del embarazo')){if(!ga.abortos)return RNI();return R(ga.abortos,'sadness')}
+if(hasAny('papanicolau','papanicolaou','citologia','ultimo papanicolau')){if(!ga.papanicolau)return RNI();return R('Mi último Papanicolaou fue '+ga.papanicolau+', '+DR()+'.','neutral')}
+if(hasAny('mastografia','mamografia','mama','ultima mastografia','estudio de mama')){if(!ga.mastografia)return RNI();return R(ga.mastografia+', '+DR()+'.','neutral')}
+if(hasAny('vello pubico','pubarca','desarrollo sexual','cuando le salio vello')){if(!ga.vello)return RNI();return R('El vello púbico me apareció a los '+ga.vello+', '+DR()+'.','neutral')}
+if(hasAny('circuncision','circuncidado','prepucio')){if(!ga.circuncision)return RNI();return R(ga.circuncision,'neutral')}
+if(hasAny('prostata','prostatico','psa','tacto rectal','testicular','testiculo')){if(!ga.prostata)return RNI();return R(ga.prostata,'neutral')}
+
+// ============================================
+// 8. PSICOSOCIAL
+// ============================================
+if(hasAny('como se siente','estado de animo','emocionalmente','animicamente','como se ha sentido','como esta de animo','triste ultimamente','esta triste','se siente triste')){if(!ps.emocional)return R('Pues ahí voy, '+DR()+'... no muy bien.','sadness');return R(ps.emocional,'sadness')}
+if(hasAny('estres','estresada','estresado','preocupa','que le preocupa','angustia','agobia','presion emocional','carga emocional')){if(!ps.estres)return RNI();return R(ps.estres,'anxiety')}
+if(hasAny('apoyo','quien le ayuda','cuenta con alguien','red de apoyo','alguien que la apoye','alguien que lo apoye','se siente sola','se siente solo','sola en esto')){if(!ps.redApoyo)return RNI();return R(ps.redApoyo,'sadness')}
+if(hasAny('con quien vive','quien vive con','vive sola','vive solo','cuantas personas viven','quienes viven','familia en casa')){if(!np.personasCasa)return RNI();return R(np.personasCasa+', '+DR()+'.','neutral')}
+if(hasAny('economica','economico','dinero','gasto','ingreso','alcanza','deuda','problema de dinero','situacion economica','dificultad economica')){if(!ps.economia)return RNI();return R(ps.economia,'anxiety')}
+if((hasAny('relacion','como va','como le va','como se lleva','como esta')&&hasAny('esposo','esposa','pareja','matrimonio'))||hasAny('relacion de pareja','vida de pareja','matrimonio como')){if(!ps.pareja)return RNI();return R(ps.pareja,'sadness')}
+if(hasAny('perdida','duelo','fallecio alguien','perdio alguien','muerte reciente','algo dificil','evento traumatico','algo le paso','algo malo','suceso importante','algo que le haya marcado')){if(!ps.eventos)return R('No, nada en particular, '+DR()+'.','neutral');return R(ps.eventos,'sadness')}
+if(hasAny('llora','llanto','ganas de llorar')){if(!ps.emocional)return RNI();return R('Sí, '+DR()+'... lloro mucho. '+(ps.emocional||''),'sadness')}
+if(hasAny('suicidio','hacerse dano','quitarse la vida','vale la pena vivir','ganas de vivir','pensamientos de muerte')){if(!ps.emocional)return R('No, '+DR()+', eso no.','neutral');if(/no vale|sin ganas/i.test(ps.emocional))return R('A veces siento que ya no vale la pena seguir así... pero no he pensado en hacerme daño, '+DR()+'.','sadness');return R('No, '+DR()+', eso no.','neutral')}
+
+// ============================================
+// 9. EXPLORACIÓN FÍSICA
+// ============================================
+if(hasAny('temperatura','fiebre','febril')){if(!ef.temp)return RNI();return R('Mi temperatura es '+ef.temp+'°C, '+DR()+'.','neutral')}
+if(hasAny('signos vitales','presion arterial','tension arterial','cuanto tiene de presion','cuanto esta su presion')){if(!ef.pa)return RNI();let r='Mi presión es '+ef.pa+' mmHg.';if(ef.fc)r+=' Pulso: '+ef.fc+' lpm.';if(ef.fr)r+=' Respiración: '+ef.fr+' rpm.';if(ef.temp)r+=' Temperatura: '+ef.temp+'°C.';return R(r,'neutral')}
+if(hasAny('peso','cuanto pesa','kilos','kilogramos')){if(!ef.peso)return RNI();return R('Peso '+ef.peso+' kilos, '+DR()+'.','shame')}
+if(hasAny('talla','estatura','cuanto mide','metros','centimetros')&&!hasAny('peso')){if(!ef.talla)return RNI();return R('Mido '+ef.talla+' centímetros.','neutral')}
+if(hasAny('pulso','frecuencia cardiaca','latidos')){if(!ef.fc)return RNI();return R('Mi pulso es '+ef.fc+' latidos por minuto.','neutral')}
+if(hasAny('abdomen','panza','barriga','palpar','epigastrio','explorar abdomen','explorar estomago')&&!hasAny('donde duele')){if(!ef.abdomen)return RNI();return R(ef.abdomen,'pain')}
+if(hasAny('torax','explorar pulmones','auscultar','auscultacion','ruidos respiratorios')){if(!ef.torax)return RNI();return R(ef.torax,'neutral')}
+if(hasAny('extremidades','piernas','brazos','edema','pulsos perifericos','explorar piernas')){if(!ef.extremidades)return RNI();return R(ef.extremidades,'neutral')}
+if(hasAny('aspecto general','inspeccion general','como se ve','estado general','exploracion general')){if(!ef.general)return RNI();return R(ef.general,'neutral')}
+if(hasAny('cabeza','cuello','tiroides palpar','adenopatia','ganglios')){if(!ef.cabeza)return RNI();return R(ef.cabeza,'neutral')}
+
+// ============================================
+// 10. EMPATHY / SOCIAL
+// ============================================
+if(hasAny('entiendo','comprendo','lamento','lo siento','debe ser dificil','que dificil','es dificil'))return R('Gracias por escucharme, '+DR()+'. Me hace bien hablar de esto. A veces siento que nadie me escucha.','joy');
+if(hasAny('gracias','agradezco','muchas gracias'))return R('Gracias a usted, '+DR()+'.','joy');
+if(hasAny('algo mas','otra cosa','desea agregar','quiere anadir','algo que no le haya preguntado'))return R('Solo quiero sentirme mejor, '+DR()+'. Estoy muy cansada de todo esto.','anxiety');
+if(hasAny('tranquila','tranquilo','no se preocupe','vamos a ayudar','aqui estoy','cuenta conmigo','la voy a ayudar'))return R('Se lo agradezco mucho, '+DR()+'. Ya con que me escuche me siento mejor.','joy');
+
+// ============================================
+// 11. FALLBACK - No matching pattern
+// ============================================
+const fb=[
+R('Mmm, no sé qué decirle sobre eso, '+DR()+'. ¿Me puede preguntar de otra forma?','surprise'),
+R('No sabría responderle eso, '+DR()+'.','neutral'),
+R('De eso no tengo información, '+DR()+'. Pregúnteme otra cosa.','neutral'),
+R('No entendí bien, '+DR()+'. ¿Me lo puede explicar diferente?','surprise')];
+return fb[Math.floor(Math.random()*fb.length)]}
+
+
+function detectEmotion(t,mj){if(mj){try{const m=JSON.parse(mj);for(const[k,e]of Object.entries(m))if(t.includes(k.toLowerCase()))return e}catch(e){}}for(const[e,kw]of Object.entries(EMOTION_KEYWORDS))if(kw.some(k=>t.includes(k)))return e;return null}
+function detectSectionsCovered(t){const q=t.toLowerCase();for(const[s,kw]of Object.entries(SECTION_KEYWORDS))if(!sectionsCovered[s]&&kw.some(k=>q.includes(k)))sectionsCovered[s]=true;renderSectionChecklist()}
+function renderSectionChecklist(){const cl=document.getElementById('section-checklist');if(!cl)return;const d=SECTIONS.filter(s=>sectionsCovered[s.key]).length;cl.innerHTML='<h5>Secciones ('+d+'/'+SECTIONS.length+')</h5>'+SECTIONS.map(s=>'<div class="check-item '+(sectionsCovered[s.key]?'done':'')+'"><div class="check-dot"></div><span>'+s.icon+' '+s.label+'</span></div>').join('')}
+function updateProgress(){const d=SECTIONS.filter(s=>sectionsCovered[s.key]).length;const p=Math.round(d/SECTIONS.length*100);document.getElementById('progress-pct').textContent=p+'%';document.getElementById('progress-fill').style.width=p+'%'}
+
+function addStudentMessage(t){const d=document.createElement('div');d.className='message student';d.innerHTML=escHtml(t)+'<span class="message-time">'+getTime()+'</span>';appendMessage(d);conversationLog.push({role:'student',text:t,time:getTime()})}
+function addPatientMessage(t,e){currentEmotion=e||'neutral';renderAvatar(currentEmotion);const b=document.getElementById('speech-bubble');if(b)b.textContent=t;const d=document.createElement('div');d.className='message patient';const em=EMOTIONS[currentEmotion]||EMOTIONS.neutral;d.innerHTML='<div class="emo-tag">'+em.icon+' '+em.name+'</div><div>'+escHtml(t)+'</div><span class="message-time">'+getTime()+'</span>';appendMessage(d);conversationLog.push({role:'patient',text:t,emotion:currentEmotion,time:getTime()})}
+function appendMessage(el){const m=document.getElementById('chat-messages');if(m){m.appendChild(el);scrollChat()}}
+function addSystemMessage(t){const d=document.createElement('div');d.className='message system';d.textContent=t;appendMessage(d)}
+
+let speechQueue=[],isSpeaking=false;
+function toggleAudio(){audioEnabled=!audioEnabled;const tg=document.getElementById('audio-toggle');if(audioEnabled){tg.classList.add('active');tg.innerHTML='🔊 <span id="audio-label">Voz ON</span>'}else{tg.classList.remove('active');tg.innerHTML='🔇 <span id="audio-label">Voz OFF</span>';if(synth)synth.cancel();speechQueue=[];isSpeaking=false;const i=document.getElementById('speaking-indicator');if(i)i.classList.remove('active')}}
+function speakText(t){if(!audioEnabled||!synth)return;speechQueue.push(t);if(!isSpeaking)processQueue()}
+function processQueue(){if(!speechQueue.length||!synth||!audioEnabled){isSpeaking=false;const i=document.getElementById('speaking-indicator');if(i)i.classList.remove('active');return}isSpeaking=true;const t=speechQueue.shift();synth.cancel();setTimeout(()=>{if(!audioEnabled){isSpeaking=false;return}const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=0.9;u.pitch=1.05;const v=synth.getVoices();if(v.length){const p=v.find(x=>x.lang==='es-MX')||v.find(x=>x.lang.startsWith('es'))||v[0];if(p)u.voice=p}const ind=document.getElementById('speaking-indicator');u.onstart=()=>{if(ind)ind.classList.add('active')};u.onend=()=>{if(ind)ind.classList.remove('active');isSpeaking=false;processQueue()};u.onerror=()=>{if(ind)ind.classList.remove('active');isSpeaking=false;processQueue()};try{synth.speak(u);let ri=setInterval(()=>{if(!synth.speaking)clearInterval(ri);else if(synth.paused)synth.resume()},300);setTimeout(()=>clearInterval(ri),30000)}catch(e){isSpeaking=false;processQueue()}},100)}
+
+function setupSpeechRecognition(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;recognition=new SR();recognition.lang='es-MX';recognition.continuous=false;recognition.interimResults=false;recognition.onresult=e=>{const t=e.results[0][0].transcript;stopMic();if(!currentCase){addSystemMessage('⚠️ Selecciona un caso.');return}document.getElementById('message-input').value=t;processStudentMessage(t);document.getElementById('message-input').value=''};recognition.onerror=e=>{stopMic();if(e.error==='not-allowed')showToast('⚠️ Permite el micrófono')};recognition.onend=()=>stopMic()}
+function toggleMic(){if(!recognition){showToast('⚠️ Usa Chrome para voz.');return}if(isRecording)stopMic();else startMic()}
+function startMic(){if(synth&&synth.speaking)synth.pause();isRecording=true;const b=document.getElementById('mic-btn');b.classList.add('recording');b.textContent='⏹';try{recognition.start()}catch(e){stopMic()}}
+function stopMic(){isRecording=false;const b=document.getElementById('mic-btn');if(b){b.classList.remove('recording');b.textContent='🎤'}try{recognition.stop()}catch(e){}if(synth&&synth.paused)synth.resume()}
+
+function showFeedback(){if(!currentCase){showToast('⚠️ Selecciona un caso.');return}document.getElementById('feedback-modal').classList.add('open');document.getElementById('feedback-content').innerHTML=genFB();setTimeout(()=>{document.querySelectorAll('.score-fill[data-w]').forEach(el=>el.style.width=el.dataset.w+'%')},300)}
+function closeFeedback(){document.getElementById('feedback-modal').classList.remove('open')}
+function restartInterview(){closeFeedback();doctorTitle='doctor(a)';initInterview()}
+function genFB(){const tot=SECTIONS.length,dk=SECTIONS.filter(s=>sectionsCovered[s.key]),mi=SECTIONS.filter(s=>!sectionsCovered[s.key]),pct=Math.round(dk.length/tot*100),msgs=conversationLog.filter(m=>m.role==='student'),oq=msgs.filter(m=>/cómo|cuándo|dónde|qué|cuál|por qué|platíqu|cuént/i.test(m.text)).length,emp=msgs.filter(m=>/entiendo|siento|comprendo|lamento|preocup|difícil|tranquil|aquí estoy/i.test(m.text)).length;let sc=pct*0.5;if(oq>3)sc+=8;if(oq>6)sc+=5;if(emp>0)sc+=8;if(emp>2)sc+=5;if(msgs.length>=10)sc+=7;if(msgs.length>=20)sc+=7;const psiOk=conversationLog.some(m=>m.role==='student'&&/ánimo|siente|emocion|estrés|duerme|preocup|ansied|depres|llora|triste/i.test(m.text));const socOk=conversationLog.some(m=>m.role==='student'&&/apoyo|quién vive|económ|dinero|pareja|relación|trabajo.*emocional/i.test(m.text));if(psiOk)sc+=5;if(socOk)sc+=5;sc=Math.min(100,Math.round(sc));const lt=sc>=90?'A':sc>=80?'B':sc>=70?'C':sc>=60?'D':'F',gc=sc>=80?'var(--teal)':sc>=60?'var(--warn)':'var(--danger)';
+let h='<div style="text-align:center;margin-bottom:28px"><div style="font-size:3.5rem;font-weight:700;color:'+gc+';font-family:\'DM Serif Display\',serif">'+lt+'</div><div style="font-size:1.1rem;color:var(--tx2)">Puntuación: '+sc+'/100</div><div class="score-bar" style="margin:14px auto;max-width:320px"><div class="score-fill" data-w="'+sc+'" style="width:0%"></div></div></div>';
+h+='<div class="section-scores">'+SECTIONS.map(s=>'<div class="section-score-item"><div class="sec-name">'+s.icon+' '+s.label+'</div><div class="sec-pct" style="color:'+(sectionsCovered[s.key]?'var(--teal)':'var(--danger)')+'">'+( sectionsCovered[s.key]?'✓ Explorada':'✗ No explorada')+'</div></div>').join('')+'</div>';
+h+='<div class="feedback-section"><h3 style="color:var(--teal)">✅ Lo que hiciste bien</h3>';dk.forEach(s=>{h+='<div class="feedback-item"><span class="f-icon">✓</span><span>Exploraste: <strong>'+s.label+'</strong></span></div>'});if(oq>0)h+='<div class="feedback-item"><span class="f-icon">✓</span><span><strong>'+oq+' preguntas abiertas</strong></span></div>';if(emp>0)h+='<div class="feedback-item"><span class="f-icon">✓</span><span>Mostraste <strong>empatía</strong> ('+emp+' veces)</span></div>';if(msgs.length>=10)h+='<div class="feedback-item"><span class="f-icon">✓</span><span>Profundidad adecuada ('+msgs.length+' intervenciones)</span></div>';h+='</div>';
+h+='<div class="feedback-section"><h3 style="color:var(--danger)">⚠️ Áreas de oportunidad</h3>';if(mi.length)mi.forEach(s=>{h+='<div class="feedback-item"><span class="f-icon">○</span><span>No exploraste: <strong>'+s.label+'</strong> — '+getSH(s.key)+'</span></div>'});else h+='<div class="feedback-item"><span class="f-icon">✓</span><span>¡Todas exploradas!</span></div>';if(oq<3)h+='<div class="feedback-item"><span class="f-icon">○</span><span>Usa más preguntas abiertas: "¿Cómo?", "¿Cuándo?", "¿Cuénteme?"</span></div>';if(emp===0)h+='<div class="feedback-item"><span class="f-icon">○</span><span>Practica empatía: "Entiendo", "Debe ser difícil"</span></div>';if(msgs.length<8)h+='<div class="feedback-item"><span class="f-icon">○</span><span>Entrevista breve ('+msgs.length+'). Profundiza más.</span></div>';h+='</div>';
+const bioOk=sectionsCovered.padec&&sectionsCovered.expfisica&&sectionsCovered.sistemas;h+='<div class="feedback-section"><h3 style="color:var(--info)">💡 Integración Sociopsicobiológica</h3>';h+='<div class="feedback-item"><span class="f-icon">'+(bioOk?'✓':'○')+'</span><span><strong>Biológica:</strong> '+(bioOk?'Exploraste síntomas y signos.':'Falta profundizar síntomas, exploración y sistemas.')+'</span></div>';h+='<div class="feedback-item"><span class="f-icon">'+(psiOk?'✓':'○')+'</span><span><strong>Psicológica:</strong> '+(psiOk?'Indagaste estado emocional.':'No exploraste estado emocional ni salud mental.')+'</span></div>';h+='<div class="feedback-item"><span class="f-icon">'+(socOk?'✓':'○')+'</span><span><strong>Social:</strong> '+(socOk?'Exploraste contexto social.':'Falta red de apoyo, economía, relaciones.')+'</span></div>';if(!psiOk)h+='<div class="feedback-item"><span class="f-icon">💡</span><span>Pregunta: "¿Cómo se ha sentido emocionalmente?", "¿Duerme bien?"</span></div>';if(!socOk)h+='<div class="feedback-item"><span class="f-icon">💡</span><span>Pregunta: "¿Con quién vive?", "¿Tiene apoyo?", "¿Cómo va económicamente?"</span></div>';h+='</div>';
+h+='<div class="feedback-section"><h3 style="color:var(--txm)">📝 Resumen</h3><div style="font-size:0.83rem;color:var(--txm)">Mensajes: <strong>'+msgs.length+'</strong> · Secciones: <strong>'+dk.length+'/'+tot+'</strong></div></div>';return h}
+function getSH(k){return{ficha:'nombre, edad, ocupación, estado civil, teléfono',heredofam:'padre, madre, abuelos, hermanos (uno por uno)',nopat:'alimentación, ejercicio, tabaco, alcohol, sueño, hidratación, vivienda',pat:'enfermedades crónicas, cirugías, alergias, grupo sanguíneo',padec:'inicio, localización, intensidad, irradiación, carácter, atenuantes',sistemas:'cardiovascular, respiratorio, digestivo, neurológico, hematológico',ginandro:'vida sexual, menstruación, embarazos, papanicolaou, planificación',expfisica:'signos vitales, exploración por aparatos',psicosocial:'estado emocional, sueño, estrés, red de apoyo, economía'}[k]||'aspectos de esta sección'}
+
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px'}
+function getTime(){return new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function showToast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+</script>
+</body>
+</html>
